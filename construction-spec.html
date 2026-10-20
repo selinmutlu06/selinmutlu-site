@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>paint roller drawing spec</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#fff5f8; --text:#4a3239; --muted:#9a7a82; --rule:#f3d6e1; --accent:#d64f80; --pink:#ec6f9a; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:"Newsreader",Georgia,serif; font-size:17px; line-height:1.6; }
+    main { max-width: 900px; margin: 0 auto; padding: 56px 20px 90px; }
+    h1 { font-size:1.5em; font-weight:500; margin:0 0 .2em; }
+    h2 { font-size:1.05em; font-weight:500; color:var(--muted); margin: 2.6em 0 .6em; }
+    p { margin: 0 0 1em; }
+    .lede { color: var(--muted); max-width: 620px; }
+    code { font-family: ui-monospace, Menlo, monospace; font-size: .85em; background:#fff; padding: 1px 5px; border-radius: 3px; border:1px solid var(--rule); }
+    table { border-collapse: collapse; width: 100%; font-size: .95em; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; }
+    .sw { width: 44px; height: 32px; border-radius: 6px; border: 1px solid rgba(74,50,57,.25); display:block; }
+    .hex { font-family: ui-monospace, Menlo, monospace; font-size: .85em; }
+    .hero { display:flex; gap: 40px; flex-wrap: wrap; align-items:flex-start; margin-top: 1.4em; }
+    .hero svg { width: 320px; height: 320px; flex: none; }
+    .hero .notes { flex: 1 1 300px; color: var(--muted); font-size: .95em; }
+    .strip { display:grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap: 14px; }
+    .strip figure { margin:0; }
+    .strip svg { width:100%; height:auto; background:#fff; border:1px solid var(--rule); border-radius:4px; }
+    .strip figcaption { font-size:.85em; color:var(--muted); margin-top:4px; }
+    .two { display:grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
+    ul { padding-left: 1.1em; margin: 0 0 1em; }
+    li { margin-bottom: .35em; }
+    .ink { stroke:#4a3239; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+    .call { font-size: 9px; fill: #fff; font-family: "Newsreader", serif; }
+    .hand { font-family: "Caveat", cursive; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>paint roller, under construction</h1>
+  <p class="lede">everything you need to draw it: colors, shades, line weights, sizes, and the frame breakdown. draw at 400 x 400 px so it is sharp on retina; the site shows it at 200 x 200. all pixel sizes below are given at drawing size (400) with the on-site size (200) in brackets.</p>
+
+  <div class="hero">
+    <svg viewBox="0 0 200 200" aria-label="finished reference">
+      <!-- soft shadow under window -->
+      <rect x="40" y="46" width="128" height="120" rx="4" fill="#f8e3ea"/>
+      <!-- window -->
+      <rect class="ink" x="36" y="40" width="128" height="120" rx="4" fill="#fff"/>
+      <path class="ink" d="M36 60 L164 60" stroke="#f3d6e1"/>
+      <circle cx="46" cy="50" r="2.5" fill="#f3d6e1"/><circle cx="54" cy="50" r="2.5" fill="#f3d6e1"/><circle cx="62" cy="50" r="2.5" fill="#f3d6e1"/>
+      <!-- faint text lines -->
+      <g stroke="#f3d6e1" stroke-width="3" stroke-linecap="round">
+        <path d="M48 80 L140 80 M48 96 L120 96 M48 112 L148 112 M48 128 L110 128 M48 144 L132 144"/>
+      </g>
+      <!-- paint stripe with shade + highlight -->
+      <rect x="40" y="70" width="118" height="48" rx="2" fill="#ec6f9a"/>
+      <rect x="40" y="70" width="118" height="6" rx="2" fill="#f29ab8"/>
+      <rect x="40" y="112" width="118" height="6" rx="2" fill="#d64f80"/>
+      <!-- rough leading edge -->
+      <path d="M158 70 L160 78 L157 86 L161 94 L158 102 L160 110 L158 118 L158 70 Z" fill="#ec6f9a"/>
+      <!-- drips -->
+      <path d="M62 118 Q62 128 60 132 Q58 136 60 137 Q63 137 63 132 Z M118 118 Q118 124 117 127 Q116 130 118 130 Q120 129 120 125 Z" fill="#d64f80"/>
+      <!-- handwritten label -->
+      <text class="hand" x="98" y="99" text-anchor="middle" font-size="16" fill="#fff">under construction</text>
+      <!-- roller -->
+      <g>
+        <rect x="152" y="66" width="12" height="56" rx="5" fill="#d64f80" stroke="#4a3239" stroke-width="2.2"/>
+        <rect x="154" y="68" width="3" height="52" rx="1.5" fill="#e27aa0"/>
+        <rect x="160" y="70" width="2.5" height="48" rx="1.2" fill="#b8406a"/>
+        <path class="ink" d="M164 94 L178 94 L178 150"/>
+        <rect x="172" y="148" width="12" height="20" rx="4" fill="#ec6f9a" stroke="#4a3239" stroke-width="2.2"/>
+        <rect x="174" y="150" width="3" height="16" rx="1.5" fill="#f29ab8"/>
+      </g>
+    </svg>
+    <div class="notes">
+      <p><strong>the idea.</strong> a browser window with some faint grey-pink text lines. a roller moves left to right and leaves a wide pink stripe over the text. once the stripe is across, "under construction" appears handwritten in white on the stripe. the whole thing loops.</p>
+      <p><strong>the vibe.</strong> flat colors, one dark outline weight, slightly wobbly hand-drawn lines, round line ends. no black anywhere, the outline is a dark plum. no gradients, shading is a single flat lighter or darker band.</p>
+      <p><strong>background.</strong> export with a transparent background. the site is <span class="hex">#fff5f8</span> so you can paint on that color while you draw and hide the layer before export.</p>
+    </div>
+  </div>
+
+  <h2>colors</h2>
+  <table>
+    <thead><tr><th></th><th>name</th><th>hex</th><th>where it goes</th></tr></thead>
+    <tbody>
+      <tr><td><span class="sw" style="background:#4a3239"></span></td><td>ink</td><td class="hex">#4a3239</td><td>every outline: window frame, roller sleeve, handle, grip. the only dark color. never use black.</td></tr>
+      <tr><td><span class="sw" style="background:#ffffff"></span></td><td>paper white</td><td class="hex">#ffffff</td><td>window fill, and the "under construction" lettering on top of the stripe.</td></tr>
+      <tr><td><span class="sw" style="background:#f3d6e1"></span></td><td>blush line</td><td class="hex">#f3d6e1</td><td>the three dots top left, the thin bar under them, and the faint text lines the paint covers.</td></tr>
+      <tr><td><span class="sw" style="background:#f8e3ea"></span></td><td>blush shadow</td><td class="hex">#f8e3ea</td><td>optional soft drop shadow, a copy of the window shape offset 4 px [2] down and right, sitting behind it.</td></tr>
+      <tr><td><span class="sw" style="background:#ec6f9a"></span></td><td>pink</td><td class="hex">#ec6f9a</td><td>the paint stripe body. also the handle grip at the bottom of the roller.</td></tr>
+      <tr><td><span class="sw" style="background:#f29ab8"></span></td><td>pink light</td><td class="hex">#f29ab8</td><td>highlight: a thin band along the top edge of the stripe, and a thin line down the left of the grip.</td></tr>
+      <tr><td><span class="sw" style="background:#d64f80"></span></td><td>pink deep</td><td class="hex">#d64f80</td><td>the roller sleeve. also the shade band along the bottom edge of the stripe, and the little drips.</td></tr>
+      <tr><td><span class="sw" style="background:#e27aa0"></span></td><td>deep light</td><td class="hex">#e27aa0</td><td>highlight stripe down the left side of the roller sleeve.</td></tr>
+      <tr><td><span class="sw" style="background:#b8406a"></span></td><td>deep shadow</td><td class="hex">#b8406a</td><td>shadow stripe down the right side of the roller sleeve.</td></tr>
+      <tr><td><span class="sw" style="background:#fff5f8"></span></td><td>site background</td><td class="hex">#fff5f8</td><td>not part of the drawing. paint on it, then hide it before export.</td></tr>
+    </tbody>
+  </table>
+  <p style="color:var(--muted);font-size:.95em;margin-top:.8em">the shade and highlight colors are optional. the flat version with just ink, white, blush, pink and pink deep already matches the site. add the four tints only if you want a bit of depth.</p>
+
+  <h2>lines</h2>
+  <table>
+    <thead><tr><th>element</th><th>weight at 400 px [200]</th><th>notes</th></tr></thead>
+    <tbody>
+      <tr><td>outlines</td><td>4.5 px [2.2]</td><td>one weight everywhere. round caps, round joins. let the hand wobble, do not use the ruler tool.</td></tr>
+      <tr><td>faint text lines</td><td>6 px [3]</td><td>blush line color, round caps, no outline.</td></tr>
+      <tr><td>bar under the dots</td><td>3 px [1.5]</td><td>blush line color. a full-width horizontal line across the window.</td></tr>
+      <tr><td>paint stripe</td><td>no outline</td><td>flat pink. the right edge is rough and wavy where the roller just left it.</td></tr>
+      <tr><td>lettering</td><td>5 px [2.5] brush</td><td>your own handwriting in white, slightly bouncy baseline. all lowercase: under construction.</td></tr>
+      <tr><td>highlights and shades</td><td>5 to 12 px bands</td><td>flat, one band each, no blending.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>sizes and placement</h2>
+  <p style="color:var(--muted);font-size:.95em">canvas is 400 x 400 px [200 x 200]. x grows right, y grows down, measured from the top left corner of the canvas.</p>
+  <div class="two">
+    <table>
+      <thead><tr><th>element</th><th>at 400 px [200]</th></tr></thead>
+      <tbody>
+        <tr><td>window</td><td>left 72, top 80, 256 wide, 240 tall, corners 8 [36, 40, 128 x 120, r 4]</td></tr>
+        <tr><td>bar under dots</td><td>at y 120 across the window [60]</td></tr>
+        <tr><td>three dots</td><td>radius 5, centers at x 92, 108, 124, y 100 [r 2.5, 46 / 54 / 62, 50]</td></tr>
+        <tr><td>text lines</td><td>start x 96, at y 160, 192, 224, 256, 288. lengths 184, 144, 200, 124, 168 [48; 80, 96, 112, 128, 144]</td></tr>
+        <tr><td>paint stripe</td><td>left 80, top 140, 96 tall, grows to 236 wide [40, 70, 48 tall, to 118 wide]</td></tr>
+        <tr><td>stripe highlight</td><td>top 12 px of the stripe [6]</td></tr>
+        <tr><td>stripe shade</td><td>bottom 12 px of the stripe [6]</td></tr>
+        <tr><td>lettering</td><td>centered on the stripe, cap height about 32 px, sits on y 198 [16, 99]</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th>roller</th><th>at 400 px [200]</th></tr></thead>
+      <tbody>
+        <tr><td>sleeve</td><td>24 wide, 112 tall, corners 10. its top sits 8 px above the stripe and bottom 8 px below it [12 x 56, r 5]</td></tr>
+        <tr><td>sleeve highlight</td><td>6 px band down the left inside the outline [3]</td></tr>
+        <tr><td>sleeve shadow</td><td>5 px band down the right inside the outline [2.5]</td></tr>
+        <tr><td>arm</td><td>comes out of the sleeve middle on the right, runs 28 px right, then 112 px straight down [14, 56]</td></tr>
+        <tr><td>grip</td><td>24 wide, 40 tall, corners 8, centered on the bottom of the arm [12 x 20, r 4]</td></tr>
+        <tr><td>travel</td><td>sleeve left edge moves from x 68 to x 304 across the loop [34 to 152]</td></tr>
+        <tr><td>drips</td><td>two or three small teardrops hanging 20 to 36 px below the stripe, pink deep [10 to 18]</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>frames</h2>
+  <p style="color:var(--muted);font-size:.95em">eight frames, all 400 x 400. export side by side as one strip, 3200 x 400, named <code>construction-strip.png</code>, then set <code>--frames: 8</code> and <code>--fps: 6</code> in index.html and add <code>class="sprite"</code> to the drawing div. the page already has the notes for this.</p>
+  <div class="strip" id="strip"></div>
+  <ul style="margin-top:1.2em">
+    <li><strong>frames 1 to 5.</strong> the roller travels left to right. the stripe grows behind it. keep the stripe's right edge rough, it is wet.</li>
+    <li><strong>frame 6.</strong> roller reaches the right side, stripe is full width. no text yet.</li>
+    <li><strong>frame 7.</strong> first half of the lettering appears: "under".</li>
+    <li><strong>frame 8.</strong> full "under construction" in white. hold this one by duplicating it two or three times in the strip if you want it to linger (then bump --frames to match).</li>
+    <li>redraw the outline on every frame rather than copying it, the tiny shifts are what make it feel hand-drawn.</li>
+  </ul>
+
+  <h2>export</h2>
+  <ul>
+    <li>png with transparent background, 400 x 400 per frame.</li>
+    <li>single still: save as <code>construction.png</code> next to index.html and swap the empty div for an img tag, per the notes already in the file.</li>
+    <li>if you draw a gif instead, 200 x 200 at 6 fps is fine, same file swap.</li>
+  </ul>
+
+  <script>
+    // builds the 8 frame previews so they stay consistent with the spec above
+    const strip = document.getElementById('strip');
+    const total = 8;
+    for (let i = 0; i < total; i++) {
+      const t = Math.min(1, i / 5);               // roller travel 0..1 across frames 1-6
+      const rollerX = 34 + t * 118;              // sleeve left edge
+      const stripeW = Math.max(0, rollerX - 40 + 6);
+      const showUnder = i >= 6, showAll = i >= 7;
+      const edge = stripeW > 2 ? `<path d="M${40+stripeW} 70 L${42+stripeW} 78 L${39+stripeW} 86 L${43+stripeW} 94 L${40+stripeW} 102 L${42+stripeW} 110 L${40+stripeW} 118 Z" fill="#ec6f9a"/>` : '';
+      strip.insertAdjacentHTML('beforeend', `
+        <figure>
+          <svg viewBox="0 0 200 200">
+            <rect x="36" y="40" width="128" height="120" rx="4" fill="#fff" stroke="#4a3239" stroke-width="2.2"/>
+            <path d="M36 60 L164 60" stroke="#f3d6e1" stroke-width="1.5"/>
+            <circle cx="46" cy="50" r="2.5" fill="#f3d6e1"/><circle cx="54" cy="50" r="2.5" fill="#f3d6e1"/><circle cx="62" cy="50" r="2.5" fill="#f3d6e1"/>
+            <g stroke="#f3d6e1" stroke-width="3" stroke-linecap="round"><path d="M48 80 L140 80 M48 96 L120 96 M48 112 L148 112 M48 128 L110 128 M48 144 L132 144"/></g>
+            <rect x="40" y="70" width="${stripeW}" height="48" rx="2" fill="#ec6f9a"/>
+            <rect x="40" y="70" width="${stripeW}" height="6" rx="2" fill="#f29ab8"/>
+            <rect x="40" y="112" width="${stripeW}" height="6" rx="2" fill="#d64f80"/>
+            ${edge}
+            ${showUnder ? `<text x="${showAll ? 98 : 72}" y="99" text-anchor="middle" font-size="16" fill="#fff" style="font-family:Caveat,cursive">${showAll ? 'under construction' : 'under'}</text>` : ''}
+            <rect x="${rollerX}" y="66" width="12" height="56" rx="5" fill="#d64f80" stroke="#4a3239" stroke-width="2.2"/>
+            <rect x="${rollerX+2}" y="68" width="3" height="52" rx="1.5" fill="#e27aa0"/>
+            <rect x="${rollerX+8}" y="70" width="2.5" height="48" rx="1.2" fill="#b8406a"/>
+            <path d="M${rollerX+12} 94 L${rollerX+26} 94 L${rollerX+26} 150" fill="none" stroke="#4a3239" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="${rollerX+20}" y="148" width="12" height="20" rx="4" fill="#ec6f9a" stroke="#4a3239" stroke-width="2.2"/>
+          </svg>
+          <figcaption>frame ${i+1}</figcaption>
+        </figure>`);
+    }
+  </script>
+</main>
+</body>
+</html>

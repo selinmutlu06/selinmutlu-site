@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dot hover preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fff5f8;
+      --text: #4a3239;
+      --muted: #9a7a82;
+      --rule: #f3d6e1;
+      --accent: #d64f80;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1d1418;
+        --text: #f3e4ea;
+        --muted: #a98a95;
+        --rule: #3a2a31;
+        --accent: #f08bb0;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Newsreader", Georgia, "Times New Roman", serif;
+      font-size: 17px;
+      line-height: 1.65;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 72px 20px 64px;
+    }
+
+    h1 { font-size: 1.6em; font-weight: 500; margin: 0; line-height: 1.2; }
+    p { margin: 0 0 1em; }
+    a { color: var(--accent); }
+    .note { color: var(--muted); font-style: italic; border-top: 1px solid var(--rule); padding-top: 1em; margin-top: 3em; clear: both; }
+
+    .intro { margin-bottom: 1.6em; }
+
+    /* photo floats beside the greeting, same as index.html */
+    .photo {
+      position: relative;
+      float: right;
+      width: 180px;
+      margin: 0.25em 0 0.6em 24px;
+      border-radius: 2px;
+      overflow: hidden;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .photo img { display: block; width: 100%; height: auto; }
+
+    /* dot version of the photo, drawn on top */
+    .photo canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+    }
+    .photo.dots canvas { opacity: 1; }
+
+    @media (max-width: 480px) {
+      .photo { width: 136px; margin-left: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="intro">
+      <div class="photo" id="photo">
+        <img src="tldr-photo.jpg" alt="selin in front of the trojan horse in çanakkale">
+        <canvas aria-hidden="true"></canvas>
+      </div>
+      <h1>hi! i'm selin.</h1>
+      <p>math &amp; computer science @ <a href="https://www.duke.edu/">duke</a></p>
+    </div>
+
+    <p class="note">preview only. hover the photo: it switches to colored dots. dots near the cursor swell and get pushed away. click to send a shockwave through them.</p>
+  </main>
+
+  <script>
+    const photo = document.getElementById("photo");
+    const img = photo.querySelector("img");
+    const canvas = photo.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const GAP = 5;        // css px between dot centers
+    const REACH = 40;     // how far the cursor pushes, in css px
+    const PUSH = 2.4;     // push strength
+    const SPRING = 0.07;  // pull back home
+    const DAMP = 0.84;
+
+    let dots = [];
+    let w = 0, h = 0, dpr = 1, bg = "#fff5f8";
+    let mouse = null;
+    let running = false;
+
+    // sample the photo on a grid, each dot keeps the color of its spot
+    function build() {
+      w = photo.clientWidth;
+      h = photo.clientHeight;
+      dpr = window.devicePixelRatio || 1;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      bg = getComputedStyle(document.body).backgroundColor;
+
+      const cols = Math.floor(w / GAP), rows = Math.floor(h / GAP);
+      const off = document.createElement("canvas");
+      off.width = cols; off.height = rows;
+      const octx = off.getContext("2d", { willReadFrequently: true });
+      octx.drawImage(img, 0, 0, cols, rows);
+      const data = octx.getImageData(0, 0, cols, rows).data;
+
+      dots = [];
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const i = (y * cols + x) * 4;
+          // punch the saturation up a bit so the dots pop
+          let [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+          const avg = (r + g + b) / 3;
+          r = clamp(avg + (r - avg) * 1.5); g = clamp(avg + (g - avg) * 1.5); b = clamp(avg + (b - avg) * 1.5);
+          const hx = x * GAP + GAP / 2, hy = y * GAP + GAP / 2;
+          dots.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, c: `rgb(${r},${g},${b})`, seed: Math.random() * 6.28 });
+        }
+      }
+    }
+
+    function clamp(v) { return Math.max(0, Math.min(255, Math.round(v))); }
+
+    function frame(now) {
+      let moving = false;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      for (const d of dots) {
+        let near = 0;
+        if (mouse) {
+          const dx = d.x - mouse.x, dy = d.y - mouse.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < REACH && dist > 0.01) {
+            near = 1 - dist / REACH;
+            const f = near * PUSH;
+            d.vx += (dx / dist) * f;
+            d.vy += (dy / dist) * f;
+          }
+        }
+        d.vx = (d.vx + (d.hx - d.x) * SPRING) * DAMP;
+        d.vy = (d.vy + (d.hy - d.y) * SPRING) * DAMP;
+        d.x += d.vx;
+        d.y += d.vy;
+        if (Math.abs(d.vx) + Math.abs(d.vy) > 0.02) moving = true;
+
+        // tiny shimmer so it feels alive, dots swell a bit right as they get pushed
+        const wobble = 0.12 * Math.sin(now / 400 + d.seed);
+        const r = (GAP * 0.42 + wobble + near * GAP * 0.35);
+        if (r <= 0.05) continue;
+        ctx.fillStyle = d.c;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (mouse || moving) requestAnimationFrame(frame);
+      else running = false;
+    }
+
+    function start() {
+      if (!running) { running = true; requestAnimationFrame(frame); }
+    }
+
+    function point(e) {
+      const rect = photo.getBoundingClientRect();
+      mouse = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function enter(e) {
+      if (!dots.length || photo.clientWidth !== w) build();
+      point(e);
+      photo.classList.add("dots");
+      start();
+    }
+
+    function leave() {
+      mouse = null;
+      photo.classList.remove("dots");
+    }
+
+    // click sends a shockwave through the dots
+    function burst(e) {
+      point(e);
+      for (const d of dots) {
+        const dx = d.x - mouse.x, dy = d.y - mouse.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const f = 14 * Math.exp(-dist / 45);
+        d.vx += (dx / dist) * f;
+        d.vy += (dy / dist) * f;
+      }
+      start();
+    }
+
+    photo.addEventListener("pointerenter", enter);
+    photo.addEventListener("pointermove", (e) => { point(e); start(); });
+    photo.addEventListener("pointerdown", burst);
+    photo.addEventListener("pointerleave", leave);
+    photo.addEventListener("pointercancel", leave);
+    photo.addEventListener("pointerup", (e) => { if (e.pointerType === "touch") leave(); });
+
+    if (img.complete) build(); else img.addEventListener("load", build);
+    window.addEventListener("resize", () => { if (dots.length) build(); });
+  </script>
+</body>
+</html>

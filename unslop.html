@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>selin mutlu (unslop preview)</title>
+  <meta name="description" content="selin mutlu. math &amp; cs @ duke.">
+  <link rel="icon" type="image/png" sizes="32x32" href="/kitty-icon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/kitty-icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:title" content="selin mutlu">
+  <meta property="og:description" content="math &amp; cs @ duke.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://selinmutlu.com">
+  <meta property="og:image" content="https://selinmutlu.com/art/kitty-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    /* palette lifted from the current selinmutlu.com */
+    :root {
+      --bg: #fff5f8;
+      --text: #4a3239;
+      --muted: #9a7a82;
+      --rule: #f3d6e1;
+      --accent: #d64f80;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1d1418;
+        --text: #f3e4ea;
+        --muted: #a98a95;
+        --rule: #3a2a31;
+        --accent: #f08bb0;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Newsreader", Georgia, "Times New Roman", serif;
+      font-size: 17px;
+      line-height: 1.65;
+      font-feature-settings: "kern", "liga";
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 72px 20px 64px;
+    }
+
+    @media (max-width: 480px) {
+      main { padding-top: 48px; }
+    }
+
+    p { margin: 0 0 1em; }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover,
+    a:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
+
+    /* the little arrow after external links, like kevin's */
+    a[target="_blank"]::after {
+      content: "\2197";
+      font-size: 0.72em;
+      margin-left: 0.18em;
+      position: relative;
+      top: -0.1em;
+    }
+
+    h1 {
+      font-size: 1.5em;
+      font-weight: 500;
+      margin: 0 0 0.2em;
+      line-height: 1.3;
+    }
+    .intro p { font-size: 1.2em; margin: 0; }
+
+    /* pixel kitty sits left of both greeting lines, centered on them */
+    .greeting { display: flex; align-items: center; gap: 20px; }
+    .kitty { height: 72px; width: auto; flex: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+    @media (max-width: 480px) {
+      /* not enough room beside the photo on phones: kitty sits above the two lines instead */
+      .greeting { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .kitty { height: 52px; }
+    }
+
+    /* photo floats beside the greeting so the next section flows up alongside it */
+    .intro { margin-bottom: 1.6em; }
+    .intro > img {
+      float: right;
+      width: 180px;
+      height: auto;
+      margin: 0.25em 0 0.6em 24px;
+      border-radius: 2px;
+    }
+    @media (max-width: 480px) {
+      .intro > img { width: 136px; margin-left: 16px; }
+    }
+
+    h2 {
+      font-size: 1em;
+      font-weight: 500;
+      color: var(--muted);
+      margin: 2.4em 0 0.5em;
+    }
+    h2:first-of-type { margin-top: 0; }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    li { margin: 0 0 0.45em; }
+
+    footer {
+      clear: both;
+      margin-top: 3.2em;
+      padding-top: 1.4em;
+      border-top: 1px solid var(--rule);
+      color: var(--muted);
+      font-size: 0.95em;
+    }
+    footer a { margin-right: 1.1em; }
+    footer a:last-child { margin-right: 0; }
+
+    /* ================= unslop preview: dither / noise / ascii ================= */
+    .fx-photo { float: right; width: 180px; margin: 0.25em 0 0.6em 24px; position: relative; cursor: crosshair; }
+    .fx-photo > * { display: block; width: 180px; }
+    .fx-photo img { height: auto; border-radius: 2px; }
+    .fx-photo canvas { height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+    .fx-photo pre {
+      margin: 0; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 6.85px; line-height: 8.2px; letter-spacing: 0; color: var(--text); white-space: pre; overflow: hidden;
+    }
+    @media (max-width: 480px) {
+      .fx-photo, .fx-photo > * { width: 136px; }
+      .fx-photo { margin-left: 16px; }
+      .fx-photo pre { font-size: 5.18px; line-height: 6.2px; }
+    }
+    /* which layer shows in each mode; hover swaps to the "reveal" layer */
+    .fx-photo .lay { display: none; }
+    body.m-original .fx-photo .photo,
+    body.m-noise    .fx-photo .photo,
+    body.m-dither   .fx-photo .dith,
+    body.m-ascii    .fx-photo .asc,
+    body.m-all      .fx-photo .dith { display: block; }
+    body.m-dither .fx-photo:hover .dith, body.m-ascii .fx-photo:hover .asc, body.m-all .fx-photo:hover .dith { display: none; }
+    body.m-dither .fx-photo:hover .photo, body.m-ascii .fx-photo:hover .photo { display: block; }
+    body.m-all .fx-photo:hover .asc { display: block; }
+
+    /* noise: svg turbulence grain over the whole page */
+    body.m-noise::after, body.m-all::after {
+      content: ""; position: fixed; inset: -50%; pointer-events: none; z-index: 50;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: .09; mix-blend-mode: multiply;
+      animation: grain 1s steps(6) infinite;
+    }
+    @media (prefers-color-scheme: dark) {
+      body.m-noise::after, body.m-all::after { opacity: .5; mix-blend-mode: soft-light; filter: invert(1); }
+    }
+    @keyframes grain {
+      0% { transform: translate(0,0) } 20% { transform: translate(-3%,2%) } 40% { transform: translate(2%,-4%) }
+      60% { transform: translate(-4%,-1%) } 80% { transform: translate(3%,3%) } 100% { transform: translate(-1%,4%) }
+    }
+    @media (prefers-reduced-motion: reduce) { body::after { animation: none !important; } }
+
+    /* dither: checkerboard rule instead of a solid line */
+    body.m-dither footer, body.m-all footer { border-top: 0; position: relative; }
+    body.m-dither footer::before, body.m-all footer::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+      background:
+        conic-gradient(var(--muted) 25%, transparent 0 50%, var(--muted) 0 75%, transparent 0) 0 0 / 4px 4px;
+      opacity: .55; image-rendering: pixelated;
+    }
+    /* ascii: the rule becomes typed characters */
+    body.m-ascii footer { border-top: 0; padding-top: .4em; }
+    body.m-ascii footer::before {
+      content: "-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-·-";
+      display: block; overflow: hidden; white-space: nowrap; font-family: ui-monospace, Menlo, monospace;
+      font-size: 12px; color: var(--rule); margin-bottom: .9em; letter-spacing: 1px;
+    }
+    body.m-ascii h2::before { content: "> "; font-family: ui-monospace, Menlo, monospace; font-size: .85em; color: var(--rule); }
+
+    /* mode switcher (preview only) */
+    .fx-switch {
+      position: fixed; right: 14px; bottom: 14px; z-index: 60; display: flex; gap: 2px;
+      background: var(--bg); border: 1px solid var(--rule); border-radius: 999px; padding: 3px;
+      font: 12px/1 ui-monospace, Menlo, monospace;
+    }
+    .fx-switch button {
+      font: inherit; color: var(--muted); background: none; border: 0; border-radius: 999px;
+      padding: 6px 9px; cursor: pointer;
+    }
+    .fx-switch button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+    @media (max-width: 480px) { .fx-switch { left: 10px; right: 10px; bottom: 10px; justify-content: space-between; } }
+  </style>
+</head>
+<body class="m-all">
+  <main>
+
+    <div class="intro">
+      <!-- same photo as the current tl;dr page. copied from public/art/tldr-photo.jpg -->
+      <div class="fx-photo" title="hover to reveal">
+        <img class="lay photo" src="tldr-photo.jpg" alt="selin in front of the trojan horse in çanakkale">
+        <canvas class="lay dith" aria-hidden="true"></canvas>
+        <pre class="lay asc" aria-hidden="true"></pre>
+      </div>
+      <div class="greeting">
+        <img class="kitty" src="kitty.gif" alt="" aria-hidden="true">
+        <div>
+          <h1>hi! i'm selin.</h1>
+          <p>math &amp; computer science @ <a href="https://www.duke.edu/" target="_blank" rel="noreferrer">duke</a></p>
+        </div>
+      </div>
+    </div>
+
+    <h2>currently</h2>
+    <ul>
+      <li>cognitive neuroscience research intern @ <a href="https://sites.duke.edu/culturelab/" target="_blank" rel="noreferrer">culture lab</a>, doing eeg work on how social norms &amp; identity shape the brain</li>
+    </ul>
+
+    <h2>@ duke</h2>
+    <ul>
+      <li>vp of recruitment @ <a href="https://thecube.llc" target="_blank" rel="noreferrer">the cube</a>, duke's premier entrepreneurship org</li>
+      <li>consulting analyst @ <a href="https://dukeimpact.com/" target="_blank" rel="noreferrer">duke impact investing group</a></li>
+      <li>project lead @ <a href="https://www.grcglobalgroup.com/duke" target="_blank" rel="noreferrer">global research consulting</a></li>
+      <li>tech lead for duke <a href="https://dukeldoc.com/" target="_blank" rel="noreferrer">ldoc</a> committee</li>
+      <li>tutor for math221 (proof-based linear algebra), calc122 (calc 2), and compsci101 (python)</li>
+      <li>treasurer @ <a href="https://www.instagram.com/dukebestbuddies/" target="_blank" rel="noreferrer">best buddies</a></li>
+    </ul>
+
+    <h2>thinking about</h2>
+    <p>whether machine learning can help us understand neurodivergent trajectories, not to label people, but to get them support earlier</p>
+
+    <h2>building</h2>
+    <ul>
+      <li><a href="https://liftspot.netlify.app" target="_blank" rel="noreferrer">liftspot</a>, so my <a href="https://elevatorzboy.org" target="_blank" rel="noreferrer">elevator-obsessed brother</a> can find and rate every lift on long island</li>
+      <li><a href="https://v0-normlit-research-assistant-djiy.vercel.app/" target="_blank" rel="noreferrer">normlit</a>, an ai assistant i built for my lab that turns the giant eeg manual into step by step tutorials you can just chat with</li>
+      <li>an internal ai sales agent &amp; competitor tracker @ magic edtech</li>
+    </ul>
+
+    <h2>previously</h2>
+    <ul>
+      <li>software engineering intern @ <a href="https://www.magicedtech.com/" target="_blank" rel="noreferrer">magic edtech</a></li>
+      <li>financial analyst @ <a href="https://drinkteathos.com/" target="_blank" rel="noreferrer">teathos</a>, an early-stage rtd beverage startup building toward launch</li>
+      <li><a href="https://zenodo.org/records/14549436" target="_blank" rel="noreferrer">research</a> on how covid hit algebra ii readiness for the nys class of 2025, advised by experts at stanford &amp; purdue</li>
+    </ul>
+
+    <h2>outside of that</h2>
+    <!-- links below point where the sticker cards on the current site point.
+         TODO: keyboards/pcs, djing, gym, and drawing have no link target on the current site. add urls if you want them linked. -->
+    <p>you can usually find me <a href="/sidequests">sidequestmaxxing</a>, building keyboards and pcs, djing (moreso attempting to), and going to the gym (preferably upper). i love <a href="/music">music</a>, especially <a href="https://drive.google.com/file/d/1ACWLVLShc6Ll-TBal612VgWyhFAM2fCC/view" target="_blank" rel="noreferrer">playboi carti</a>. i'm working my way back to the <a href="https://www.youtube.com/watch?v=95twkOEXhBo" target="_blank" rel="noreferrer">saxophone</a> too.</p>
+
+    <h2>writing</h2>
+    <ul>
+      <li><a href="https://desk.selinmutlu.com/thoughts" target="_blank" rel="noreferrer">thoughts</a></li>
+      <li><a href="https://substack.com/@selinmutlu" target="_blank" rel="noreferrer">substack</a></li>
+    </ul>
+
+    <footer>
+      <a href="mailto:selinmutlu2006@gmail.com">email</a>
+      <a href="https://www.linkedin.com/in/selin-s-mutlu/" target="_blank" rel="noreferrer">linkedin</a>
+      <a href="https://github.com/selinmutlu06" target="_blank" rel="noreferrer">github</a>
+      <a href="/resume.pdf" target="_blank" rel="noreferrer">resume</a>
+      <a href="https://desk.selinmutlu.com" target="_blank" rel="noreferrer">old site</a>
+    </footer>
+
+  </main>
+
+  <nav class="fx-switch" aria-label="preview effect">
+    <button data-m="original">original</button>
+    <button data-m="dither">dither</button>
+    <button data-m="noise">noise</button>
+    <button data-m="ascii">ascii</button>
+    <button data-m="all">all</button>
+  </nav>
+  <script>
+  (() => {
+    const body = document.body;
+    const btns = [...document.querySelectorAll('.fx-switch button')];
+    const setMode = m => {
+      body.className = 'm-' + m;
+      btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+      try { localStorage.setItem('unslop-mode', m); } catch (e) {}
+    };
+    btns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+    let start = 'all';
+    try { start = localStorage.getItem('unslop-mode') || 'all'; } catch (e) {}
+    setMode(start);
+
+    const img = document.querySelector('.fx-photo .photo');
+    const canvas = document.querySelector('.fx-photo .dith');
+    const pre = document.querySelector('.fx-photo .asc');
+
+    const hex = h => { h = h.trim().replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+    const bayer = [
+      [0,48,12,60,3,51,15,63],[32,16,44,28,35,19,47,31],[8,56,4,52,11,59,7,55],[40,24,36,20,43,27,39,23],
+      [2,50,14,62,1,49,13,61],[34,18,46,30,33,17,45,29],[10,58,6,54,9,57,5,53],[42,26,38,22,41,25,37,21]
+    ];
+
+    function lum(w, h) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+      const d = x.getImageData(0, 0, w, h).data, L = new Float32Array(w * h);
+      for (let i = 0; i < w * h; i++) L[i] = (0.299 * d[i*4] + 0.587 * d[i*4+1] + 0.114 * d[i*4+2]) / 255;
+      // stretch contrast so the dither has a full range to work with
+      let lo = 1, hi = 0; for (const v of L) { if (v < lo) lo = v; if (v > hi) hi = v; }
+      for (let i = 0; i < L.length; i++) L[i] = Math.pow((L[i] - lo) / (hi - lo || 1), 0.75);
+      return L;
+    }
+
+    function render() {
+      const css = getComputedStyle(document.documentElement);
+      const ink = hex(css.getPropertyValue('--text')), paper = hex(css.getPropertyValue('--bg'));
+      const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      const ratio = img.naturalHeight / img.naturalWidth;
+
+      // dither: 1.5x css-pixel cells, 8x8 ordered bayer, two colors from the site palette
+      const W = 120, H = Math.round(W * ratio);
+      const L = lum(W, H);
+      canvas.width = W; canvas.height = H;
+      const cx = canvas.getContext('2d'), out = cx.createImageData(W, H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x, t = (bayer[y % 8][x % 8] + 0.5) / 64;
+        const light = L[i] > t;
+        // in dark mode the photo still reads as a photo: light areas become light ink
+        const col = dark ? (light ? ink : paper) : (light ? paper : ink);
+        out.data.set([col[0], col[1], col[2], 255], i * 4);
+      }
+      cx.putImageData(out, 0, 0);
+
+      // ascii: monospace cells are about twice as tall as wide
+      const cols = 44, rows = Math.round(cols * ratio * 0.5);
+      const A = lum(cols, rows);
+      const ramp = '@%#*+=-:. ';
+      let s = '';
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          let v = A[y * cols + x]; if (dark) v = 1 - v;
+          s += ramp[Math.min(ramp.length - 1, Math.floor(v * ramp.length))];
+        }
+        s += '\n';
+      }
+      pre.textContent = s;
+    }
+
+    const go = () => { try { render(); } catch (e) { console.warn('effects need the page served over http', e); } };
+    img.complete ? go() : img.addEventListener('load', go);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', go);
+  })();
+  </script>
+</body>
+</html>

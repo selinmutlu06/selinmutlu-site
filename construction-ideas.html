@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>under construction ideas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Outfit:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fff5f8;
+      --text: #4a3239;
+      --muted: #9a7a82;
+      --rule: #f3d6e1;
+      --accent: #d64f80;
+      --pink: #ec6f9a;
+      --matcha: #9fc49a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 17px;
+      line-height: 1.6;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 56px 20px 80px; }
+    h1 { font-size: 1.5em; font-weight: 500; margin: 0 0 0.2em; }
+    .lede { color: var(--muted); margin: 0 0 2.4em; max-width: 620px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 36px 28px;
+    }
+    .tile { }
+    .frame {
+      width: 200px; height: 200px;
+      display: block;
+      margin-bottom: 0.6em;
+    }
+    .frame svg { width: 200px; height: 200px; overflow: visible; }
+    .tile h2 { font-size: 1em; font-weight: 500; margin: 0 0 0.15em; }
+    .tile h2 span { color: var(--muted); font-weight: 400; margin-right: 0.4em; }
+    .tile p { margin: 0; color: var(--muted); font-size: 0.93em; }
+    .ink { stroke: var(--text); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .pinkfill { fill: var(--pink); }
+    .deepfill { fill: var(--accent); }
+    .rulefill { fill: var(--rule); }
+    .white { fill: #fff; }
+    .matcha { fill: var(--matcha); }
+    .label { font-family: "Newsreader", serif; font-size: 13px; fill: var(--text); }
+    .wordmark { font-family: "Outfit", sans-serif; font-weight: 600; letter-spacing: -0.04em; fill: var(--text); }
+
+    /* animations */
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes bob2 { 0%,100% { transform: translateY(-3px); } 50% { transform: translateY(0); } }
+    @keyframes lower { 0%,20% { transform: translateY(-60px); } 70%,100% { transform: translateY(0); } }
+    @keyframes paint { 0%,10% { width: 0; } 80%,100% { width: 118px; } }
+    @keyframes roll { 0%,10% { transform: translateX(0); } 80%,100% { transform: translateX(118px); } }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes steam { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+    @keyframes drop { 0%,15% { transform: translateY(-70px) rotate(-6deg); } 60% { transform: translateY(0) rotate(0); } 70% { transform: translateY(-5px); } 80%,100% { transform: translateY(0); } }
+    @keyframes grow { 0%,10% { transform: scaleY(0); } 70%,100% { transform: scaleY(1); } }
+    @keyframes slide { to { transform: translateX(-28px); } }
+    @keyframes fill { 0%,10% { width: 0; } 80%,100% { width: 92px; } }
+    @keyframes blink { 0%,45%,100% { opacity: 1; } 50%,95% { opacity: 0; } }
+    @keyframes swing { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+    @keyframes hammer { 0%,100% { transform: rotate(-25deg); } 40% { transform: rotate(10deg); } }
+    @keyframes wobble { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+    @keyframes rise { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-30px); opacity: 0; } }
+
+    .hand-l { animation: bob 0.5s ease-in-out infinite; }
+    .hand-r { animation: bob2 0.5s ease-in-out infinite; }
+    .cable  { animation: lower 4s ease-in-out infinite; }
+    .stripe { animation: paint 4s ease-in-out infinite; }
+    .roller { animation: roll 4s ease-in-out infinite; }
+    .sketch { stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 4s ease-in-out infinite; }
+    .steam1 { animation: steam 2.4s ease-out infinite; }
+    .steam2 { animation: steam 2.4s ease-out 0.8s infinite; }
+    .steam3 { animation: steam 2.4s ease-out 1.6s infinite; }
+    .topblock { animation: drop 4s ease-in-out infinite; }
+    .sprout { transform-origin: 100px 150px; animation: grow 4s ease-in-out infinite; }
+    .tape-move { animation: slide 1.2s linear infinite; }
+    .barfill { animation: fill 5s ease-in-out infinite; }
+    .cursor { animation: blink 1s step-end infinite; }
+    .sign { transform-origin: 100px 40px; animation: swing 3s ease-in-out infinite; }
+    .cone-wob { transform-origin: 100px 170px; animation: wobble 2.5s ease-in-out infinite; }
+    .spark1 { animation: rise 1.6s ease-out infinite; }
+    .spark2 { animation: rise 1.6s ease-out 0.5s infinite; }
+    .spark3 { animation: rise 1.6s ease-out 1s infinite; }
+
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+    .how { margin-top: 3.5em; padding-top: 1.4em; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.95em; max-width: 620px; }
+    .how a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>under construction, but cute</h1>
+  <p class="lede">twelve directions for the drawing slot on the new site. each one is drawn at the real 200 x 200 size in the site palette so you can see how it will sit above "hi! i'm selin." use any of them as a reference to redraw by hand, or drop the svg straight in.</p>
+
+  <div class="grid">
+
+    <!-- 1. selin typing in a hard hat -->
+    <div class="tile">
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <!-- desk -->
+          <path class="ink" d="M28 164 Q100 160 172 164"/>
+          <!-- hair back -->
+          <path class="ink rulefill" d="M76 88 Q70 112 76 124 L124 124 Q130 112 124 88 Z"/>
+          <!-- body -->
+          <path class="ink pinkfill" d="M70 162 Q74 112 100 108 Q126 112 130 162 Z"/>
+          <!-- head -->
+          <circle class="ink white" cx="100" cy="82" r="22"/>
+          <path class="ink" d="M80 80 Q82 62 100 60 Q118 62 120 80"/>
+          <!-- hard hat -->
+          <path class="ink deepfill" d="M78 76 Q78 54 100 54 Q122 54 122 76 Z"/>
+          <path class="ink deepfill" d="M70 76 L130 76 Q132 80 128 82 L72 82 Q68 80 70 76 Z"/>
+          <!-- face -->
+          <circle cx="93" cy="88" r="1.8" fill="#4a3239"/>
+          <circle cx="107" cy="88" r="1.8" fill="#4a3239"/>
+          <path class="ink" d="M95 95 Q100 99 105 95"/>
+          <circle cx="87" cy="93" r="3" fill="#f3d6e1"/>
+          <circle cx="113" cy="93" r="3" fill="#f3d6e1"/>
+          <!-- arms -->
+          <path class="ink" d="M76 130 Q66 142 78 152"/>
+          <path class="ink" d="M124 130 Q134 142 122 152"/>
+          <!-- laptop (in front) -->
+          <path class="ink rulefill" d="M60 162 L68 118 Q68 114 72 114 L128 114 Q132 114 132 118 L140 162 Z"/>
+          <path class="ink white" d="M72 120 L128 120 L134 156 L66 156 Z"/>
+          <text class="wordmark" x="88" y="144" font-size="18">sm<tspan fill="#d64f80">.</tspan></text>
+          <!-- hands on the keyboard -->
+          <g class="hand-l"><circle class="ink white" cx="82" cy="154" r="5"/></g>
+          <g class="hand-r"><circle class="ink white" cx="118" cy="154" r="5"/></g>
+        </svg>
+      </div>
+      <h2><span>01</span>typing in a hard hat</h2>
+      <p>you at the laptop with a little pink hard hat on. hands tap away. the most literal "i'm building this" read.</p>
+    </div>
+
+    <!-- 2. crane lowering the period -->
+    <div class="tile">
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <!-- scaffolding -->
+          <g class="ink" stroke="#f3d6e1" stroke-width="1.6">
+            <path d="M34 60 L34 170 M166 60 L166 170 M34 100 L166 100 M34 170 L166 170"/>
+          </g>
+          <!-- crane -->
+          <path class="ink" d="M150 170 L150 40 L70 40"/>
+          <path class="ink" d="M140 40 L150 24 L160 40"/>
+          <rect class="ink deepfill" x="142" y="166" width="16" height="8" rx="2"/>
+          <!-- wordmark -->
+          <text class="wordmark" x="56" y="150" font-size="56">sm</text>
+          <!-- cable + period -->
+          <g class="cable">
+            <path class="ink" d="M126 40 L126 128"/>
+            <path class="ink" d="M120 128 L132 128"/>
+            <circle class="deepfill" cx="126" cy="140" r="6" stroke="#4a3239" stroke-width="2.2"/>
+          </g>
+        </svg>
+      </div>
+      <h2><span>02</span>crane and the period</h2>
+      <p>your sm. logo mid-build. a tiny crane lowers the pink period into place over and over. quiet, on brand.</p>
+    </div>
+
+    <!-- 3. paint roller -->
+    <div class="tile">
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <!-- wall / page -->
+          <rect class="ink white" x="36" y="40" width="128" height="120" rx="4"/>
+          <circle cx="46" cy="50" r="2.5" fill="#f3d6e1"/>
+          <circle cx="54" cy="50" r="2.5" fill="#f3d6e1"/>
+          <circle cx="62" cy="50" r="2.5" fill="#f3d6e1"/>
+          <!-- faint text lines being covered -->
+          <g stroke="#f3d6e1" stroke-width="3" stroke-linecap="round">
+            <path d="M48 80 L140 80 M48 96 L120 96 M48 112 L148 112 M48 128 L110 128"/>
+          </g>
+          <!-- pink stripe -->
+          <svg x="40" y="70" width="120" height="48" overflow="hidden">
+            <rect class="stripe pinkfill" x="0" y="0" height="48" width="0" rx="2"/>
+          </svg>
+          <!-- roller -->
+          <g class="roller">
+            <rect class="ink deepfill" x="34" y="66" width="12" height="56" rx="5"/>
+            <path class="ink" d="M46 94 L62 94 L62 150"/>
+            <rect class="ink pinkfill" x="56" y="148" width="12" height="20" rx="4"/>
+          </g>
+        </svg>
+      </div>
+      <h2><span>03</span>fresh coat</h2>
+      <p>a roller paints a pink stripe across a little browser window. "still painting" energy. nice loop.</p>
+    </div>
+
+    <!-- 4. cone + swinging sign -->
+    <div class="tile">
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <!-- ground -->
+          <path class="ink" d="M24 172 Q100 168 176 172"/>
+          <!-- cone -->
+          <g class="cone-wob">
+            <path class="ink deepfill" d="M100 70 L128 168 L72 168 Z"/>
+            <path class="white" d="M90 104 L110 104 L114 118 L86 118 Z" stroke="#4a3239" stroke-width="2.2"/>
+            <path class="white" d="M83 132 L117 132 L121 146 L79 146 Z" stroke="#4a3239" stroke-width="2.2"/>
+            <rect class="ink deepfill" x="60" y="166" width="80" height="8" rx="3"/>
+          </g>
+          <!-- sign on a string -->
+          <path class="ink" d="M100 10 L100 26"/>
+          <g class="sign">
+            <path class="ink" d="M100 26 L70 40 M100 26 L130 40"/>
+            <rect class="ink white" x="46" y="40" width="108" height="30" rx="4"/>
+            <text class="label" x="100" y="60" text-anchor="middle">pardon our dust</text>
+          </g>
+        </svg>
+      </div>
+      <h2><span>04</span>pardon our dust</h2>
+      <p>one pink traffic cone and a hanging sign that sways. classic construction-site cute, in your palette.</p>
+    </div>
+
+    <!-- 5. pencil sketching the page -->
+    <div class="tile">
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <!-- browser outline drawing itself -->
+          <path class="ink sketch" d="M40 48 L160 48 L160 160 L40 160 Z M40 66 L160 66 M52 90 L130 90 M52 106 L148 106 M52 122 L110 122"/>
+          <circle cx="50" cy="57" r="2.5" fill="#ec6f9a"/>
+          <circle cx="58" cy="57" r="2.5" fill="#ec6f9a"/>
+          <circle cx="66" cy="57" r="2.5" fill="#ec6f9a"/>
+          <!-- pencil -->
+          <g transform="rotate(-40 120 120)">
+            <rect class="ink pinkfill" x="112" y="90" width="16" height="70" rx="2"/>
+            <rect class="ink deepfill" x="112" y="84" width="16" height="10" rx="2"/>
+            <path class="ink white" d="M112 160 L120 180 L128 160 Z"/>
+            <path d="M118 174 L120 180 L122 174 Z" fill="#4a3239"/>
+          </g>
+        </svg>
+      </div>
+      <h2><span>05</span>sketching the page</h2>
+      <p>a pencil and the page outline drawing itself in. works nicely with "drawn by me" since it is literally a drawing in progress.</p>
+    </div>
+
+    <!-- 6. matcha + tools -->
+    <div class="tile">
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <!-- wrench behind, leaning left -->
+          <g transform="rotate(-32 70 110)">
+            <rect class="ink white" x="64" y="70" width="12" height="86" rx="4"/>
+            <path class="ink white" d="M56 70 Q56 50 70 48 Q84 50 84 70 L78 70 L70 60 L62 70 Z"/>
+          </g>
+          <!-- hammer behind, leaning right -->
+          <g transform="rotate(32 132 110)">
+            <rect class="ink pinkfill" x="127" y="78" width="10" height="80" rx="3"/>
+            <rect class="ink deepfill" x="110" y="64" width="44" height="18" rx="5"/>
+          </g>
+          <!-- cup -->
+          <path class="ink white" d="M56 96 L64 158 Q66 166 74 166 L106 166 Q114 166 116 158 L124 96 Z"/>
+          <path class="ink matcha" d="M62 112 L66 154 Q67 160 73 160 L107 160 Q113 160 114 154 L118 112 Z"/>
+          <path class="ink" d="M124 108 Q146 108 144 126 Q142 142 120 142"/>
+          <path class="ink" d="M56 96 L124 96"/>
+          <!-- steam -->
+          <g class="ink" stroke-width="2">
+            <path class="steam1" d="M78 86 Q74 78 78 70 Q82 62 78 56"/>
+            <path class="steam2" d="M92 84 Q88 76 92 68 Q96 60 92 54"/>
+            <path class="steam3" d="M106 86 Q102 78 106 70 Q110 62 106 56"/>
+          </g>
+        </svg>
+      </div>
+      <h2><span>06</span>brb, building</h2>
+      <p>matcha steaming in front of a hammer and wrench. the tools say construction, the cup says it is you.</p>
+    </div>
+
+    <!-- 7. blocks dropping -->
+    <div class="tile">
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <path class="ink" d="M30 170 Q100 166 170 170"/>
+          <rect class="ink rulefill" x="52" y="134" width="96" height="36" rx="5"/>
+          <text class="label" x="100" y="157" text-anchor="middle">math + cs</text>
+          <rect class="ink white" x="60" y="98" width="80" height="36" rx="5"/>
+          <text class="label" x="100" y="121" text-anchor="middle">building</text>
+          <g class="topblock">
+            <rect class="ink pinkfill" x="68" y="62" width="64" height="36" rx="5"/>
+            <text class="label" x="100" y="85" text-anchor="middle" fill="#fff">hi!</text>
+          </g>
+          <!-- sparkles -->
+          <g class="ink" stroke="#ec6f9a" stroke-width="2">
+            <path class="spark1" d="M46 90 L46 98 M42 94 L50 94"/>
+            <path class="spark2" d="M156 70 L156 78 M152 74 L160 74"/>
+            <path class="spark3" d="M150 110 L150 116 M147 113 L153 113"/>
+          </g>
+        </svg>
+      </div>
+      <h2><span>07</span>stacking blocks</h2>
+      <p>the site as a stack of blocks and the top one keeps landing with a little bounce. labels are optional.</p>
+    </div>
+
+    <!-- 8. sprouting plant -->
+    <div class="tile">
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <path class="ink" d="M30 174 Q100 170 170 174"/>
+          <!-- pot -->
+          <path class="ink pinkfill" d="M66 150 L74 172 L126 172 L134 150 Z"/>
+          <rect class="ink deepfill" x="60" y="140" width="80" height="12" rx="4"/>
+          <text class="wordmark" x="100" y="166" font-size="12" text-anchor="middle" fill="#fff">sm.</text>
+          <!-- sprout -->
+          <g class="sprout">
+            <path class="ink" d="M100 142 Q98 110 100 80"/>
+            <path class="ink matcha" d="M100 118 Q74 118 70 96 Q94 96 100 118 Z"/>
+            <path class="ink matcha" d="M100 100 Q126 100 130 78 Q106 78 100 100 Z"/>
+            <path class="ink matcha" d="M100 82 Q86 76 84 60 Q100 64 100 82 Z"/>
+          </g>
+        </svg>
+      </div>
+      <h2><span>08</span>still growing</h2>
+      <p>a matcha-green sprout rising out of a pink sm. pot. softer than "construction", more "give it a minute".</p>
+    </div>
+
+    <!-- 9. caution tape -->
+    <div class="tile">
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <defs>
+            <clipPath id="band"><rect x="0" y="80" width="200" height="40" transform="rotate(-8 100 100)"/></clipPath>
+          </defs>
+          <g clip-path="url(#band)">
+            <rect x="-40" y="60" width="300" height="80" fill="#fff" transform="rotate(-8 100 100)"/>
+            <g class="tape-move" transform="rotate(-8 100 100)">
+              <g fill="#ec6f9a">
+                <path d="M-20 60 L0 60 L-10 140 L-30 140 Z M8 60 L28 60 L18 140 L-2 140 Z M36 60 L56 60 L46 140 L26 140 Z M64 60 L84 60 L74 140 L54 140 Z M92 60 L112 60 L102 140 L82 140 Z M120 60 L140 60 L130 140 L110 140 Z M148 60 L168 60 L158 140 L138 140 Z M176 60 L196 60 L186 140 L166 140 Z M204 60 L224 60 L214 140 L194 140 Z M232 60 L252 60 L242 140 L222 140 Z"/>
+              </g>
+            </g>
+          </g>
+          <rect class="ink" x="0" y="80" width="200" height="40" transform="rotate(-8 100 100)" fill="none"/>
+          <rect class="ink white" x="38" y="86" width="124" height="28" rx="14" transform="rotate(-8 100 100)"/>
+          <text class="label" x="100" y="104" text-anchor="middle" font-size="12" transform="rotate(-8 100 100)">under construction</text>
+        </svg>
+      </div>
+      <h2><span>09</span>pink caution tape</h2>
+      <p>one diagonal band of pink and white stripes that slowly scrolls, with a label in the middle. bold and graphic.</p>
+    </div>
+
+    <!-- 10. progress bar with a sitter -->
+    <div class="tile">
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <!-- bar -->
+          <rect class="ink white" x="40" y="116" width="120" height="22" rx="11"/>
+          <svg x="44" y="120" width="112" height="14" overflow="hidden">
+            <rect class="barfill pinkfill" x="0" y="0" height="14" width="0" rx="7"/>
+          </svg>
+          <text class="label" x="100" y="162" text-anchor="middle" fill="#9a7a82">loading selin dot com</text>
+          <!-- little figure sitting on the bar -->
+          <circle class="ink white" cx="76" cy="80" r="14"/>
+          <path class="ink" d="M64 78 Q64 66 76 66 Q88 66 88 78"/>
+          <circle cx="72" cy="82" r="1.5" fill="#4a3239"/>
+          <circle cx="80" cy="82" r="1.5" fill="#4a3239"/>
+          <path class="ink" d="M73 88 Q76 90 79 88"/>
+          <path class="ink pinkfill" d="M64 116 Q66 96 76 94 Q86 96 88 116 Z"/>
+          <path class="ink" d="M68 116 L66 134 M84 116 L86 134"/>
+          <circle class="ink white" cx="66" cy="136" r="3"/>
+          <circle class="ink white" cx="86" cy="136" r="3"/>
+          <!-- waving arm -->
+          <path class="ink" d="M88 100 Q100 94 104 82"/>
+        </svg>
+      </div>
+      <h2><span>10</span>loading bar</h2>
+      <p>a progress bar filling to about two thirds with a tiny you sitting on it, legs dangling. says "almost".</p>
+    </div>
+
+    <!-- 11. code cursor -->
+    <div class="tile">
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <rect class="ink white" x="22" y="46" width="156" height="108" rx="6"/>
+          <path class="ink" d="M22 66 L178 66"/>
+          <circle cx="34" cy="56" r="3" fill="#ec6f9a"/>
+          <circle cx="44" cy="56" r="3" fill="#f3d6e1"/>
+          <circle cx="54" cy="56" r="3" fill="#9fc49a"/>
+          <g class="label" font-size="11">
+            <text x="34" y="88" fill="#9a7a82">&lt;h1&gt;</text>
+            <text x="64" y="88">hi! i'm selin.</text>
+            <text x="34" y="108" fill="#9a7a82">&lt;p&gt;</text>
+            <text x="56" y="108">math + cs @ duke.</text>
+            <text x="34" y="128" fill="#9a7a82">&lt;site&gt;</text>
+            <text x="74" y="128" fill="#d64f80">loading</text>
+            <rect class="cursor" x="116" y="118" width="6" height="12" fill="#d64f80"/>
+          </g>
+          <!-- tiny plant on the desk -->
+          <path class="ink" d="M30 170 Q100 166 170 170"/>
+        </svg>
+      </div>
+      <h2><span>11</span>still typing the html</h2>
+      <p>a code window with the real greeting half written and a blinking cursor. for the math + cs of it all.</p>
+    </div>
+
+    <!-- 12. sticky note -->
+    <div class="tile">
+      <div class="frame">
+        <svg viewBox="0 0 200 200">
+          <g transform="rotate(-5 100 100)">
+            <path class="pinkfill" d="M44 48 L156 48 L156 136 L132 160 L44 160 Z" stroke="#4a3239" stroke-width="2.2" stroke-linejoin="round"/>
+            <path class="ink deepfill" d="M132 160 L132 136 L156 136 Z"/>
+            <!-- tape -->
+            <rect x="82" y="38" width="36" height="14" rx="2" fill="#fff" fill-opacity="0.8" stroke="#4a3239" stroke-width="1.6"/>
+            <g class="label" fill="#fff" font-size="14" text-anchor="middle">
+              <text x="100" y="86">brb</text>
+              <text x="100" y="106">redoing my</text>
+              <text x="100" y="126">website</text>
+            </g>
+            <text class="wordmark" x="100" y="150" font-size="12" text-anchor="middle" fill="#fff">sm.</text>
+          </g>
+        </svg>
+      </div>
+      <h2><span>12</span>sticky note</h2>
+      <p>a pink sticky note taped up with a handwritten "brb redoing my website". static, no animation needed. easiest to redraw by hand.</p>
+    </div>
+
+  </div>
+
+  <p class="how">to use one: copy its <code>&lt;svg&gt;</code> into index.html in place of the empty <code>&lt;div id="construction-drawing"&gt;</code>, add the matching keyframes to the stylesheet, and the text below stays put since the box is the same 200 x 200. or screenshot the one you like, redraw it in procreate, and export it as construction.png per the notes already in index.html.</p>
+</main>
+</body>
+</html>

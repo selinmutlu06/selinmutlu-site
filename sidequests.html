@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sidequests</title>
+  <meta name="description" content="what selin is sidequesting on right now.">
+  <link rel="icon" type="image/png" sizes="32x32" href="/kitty-icon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/kitty-icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    /* same palette + type as index.html. keep the two in sync by hand. */
+    :root {
+      --bg: #fff5f8;
+      --text: #4a3239;
+      --muted: #9a7a82;
+      --rule: #f3d6e1;
+      --accent: #d64f80;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1d1418;
+        --text: #f3e4ea;
+        --muted: #a98a95;
+        --rule: #3a2a31;
+        --accent: #f08bb0;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Newsreader", Georgia, "Times New Roman", serif;
+      font-size: 17px;
+      line-height: 1.65;
+      font-feature-settings: "kern", "liga";
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 72px 20px 64px;
+    }
+    @media (max-width: 480px) {
+      main { padding-top: 48px; }
+    }
+
+    p { margin: 0 0 1em; }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover,
+    a:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
+
+    h1 {
+      font-size: 1.1em;
+      font-weight: 500;
+      margin: 0 0 0.2em;
+      line-height: 1.4;
+    }
+    .lede { color: var(--muted); margin-bottom: 2em; }
+
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { margin: 0 0 0.45em; }
+
+    footer {
+      margin-top: 3.2em;
+      padding-top: 1.4em;
+      border-top: 1px solid var(--rule);
+      color: var(--muted);
+      font-size: 0.95em;
+    }
+    ul.sub { margin: 0.2em 0 0 1.6em; }
+    ul.sub li { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>sidequests</h1>
+
+    <ul>
+      <li>learning chinese (going abroad in shanghai next fall)</li>
+      <li>modding a keyboard right now</li>
+      <li>building e paper in the foundry with arduino (from the help of the ece goats here)</li>
+      <li>hikes</li>
+      <li>joined an im soccer team having only played one year in middle school
+        <ul class="sub"><li>update: we made playoffs 🫣</li></ul>
+      </li>
+    </ul>
+
+    <footer>
+      <a href="/">back</a>
+    </footer>
+  </main>
+</body>
+</html>
