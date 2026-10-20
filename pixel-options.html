@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pixel options</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fff5f8;
+      --text: #4a3239;
+      --muted: #9a7a82;
+      --rule: #f3d6e1;
+      --accent: #d64f80;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1d1418;
+        --text: #f3e4ea;
+        --muted: #a98a95;
+        --rule: #3a2a31;
+        --accent: #f08bb0;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Newsreader", Georgia, "Times New Roman", serif;
+      font-size: 17px;
+      line-height: 1.65;
+    }
+
+    main { max-width: 860px; margin: 0 auto; padding: 56px 20px 64px; }
+    h1 { font-size: 1.4em; font-weight: 500; margin: 0 0 0.2em; }
+    h2 { font-size: 1em; font-weight: 500; margin: 2.2em 0 0.8em; border-top: 1px solid var(--rule); padding-top: 1.2em; }
+    .lede { color: var(--muted); font-style: italic; margin: 0; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 28px 24px;
+    }
+    figure { margin: 0; }
+    .photo { position: relative; width: 180px; max-width: 100%; border-radius: 2px; overflow: hidden; }
+    .photo img { display: block; width: 100%; height: auto; }
+    /* pixelated copy sits on top; hovering shows the real photo so you can compare */
+    .photo canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      image-rendering: pixelated;
+    }
+    .photo:hover canvas { opacity: 0; }
+    figcaption { margin-top: 6px; font-size: 0.9em; }
+    figcaption span { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>pixel options</h1>
+    <p class="lede">this is what the photo would look like on hover. hover any of these to see the original.</p>
+
+    <h2>size of the pixels</h2>
+    <div class="grid" id="sizes"></div>
+
+    <h2>fewer colors (more retro), all at 30 across</h2>
+    <div class="grid" id="colors"></div>
+  </main>
+
+  <script>
+    const sizes = [
+      { label: "a", cols: 12, note: "huge blocks" },
+      { label: "b", cols: 18, note: "chunky" },
+      { label: "c", cols: 24, note: "bold" },
+      { label: "d", cols: 30, note: "current preview" },
+      { label: "e", cols: 45, note: "medium" },
+      { label: "f", cols: 60, note: "fine" },
+    ];
+    const colors = [
+      { label: "g", cols: 30, levels: 6, note: "216 colors, old web" },
+      { label: "h", cols: 30, levels: 4, note: "64 colors, 8-bit console" },
+      { label: "i", cols: 30, levels: 3, note: "27 colors, posterized" },
+      { label: "j", cols: 30, levels: 2, note: "8 colors, very loud" },
+      { label: "k", cols: 30, palette: "pink", note: "pink tones, matches the site" },
+      { label: "l", cols: 30, palette: "gameboy", note: "4 greens, game boy" },
+    ];
+
+    const palettes = {
+      pink: [[74, 50, 57], [154, 122, 130], [214, 79, 128], [240, 139, 176], [243, 214, 225], [255, 245, 248]],
+      gameboy: [[15, 56, 15], [48, 98, 48], [139, 172, 15], [155, 188, 15]],
+    };
+
+    function nearest(pal, r, g, b) {
+      let best = pal[0], bd = Infinity;
+      for (const c of pal) {
+        const d = (c[0] - r) ** 2 + (c[1] - g) ** 2 + (c[2] - b) ** 2;
+        if (d < bd) { bd = d; best = c; }
+      }
+      return best;
+    }
+
+    // for single-palette looks, map by brightness so the image keeps its shape
+    function byLight(pal, r, g, b) {
+      const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      const sorted = pal.slice().sort((x, y) => (x[0] + x[1] + x[2]) - (y[0] + y[1] + y[2]));
+      return sorted[Math.min(sorted.length - 1, Math.floor(l * sorted.length))];
+    }
+
+    function render(opt, img, canvas) {
+      canvas.width = opt.cols;
+      canvas.height = Math.round(opt.cols * img.naturalHeight / img.naturalWidth);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      if (!opt.levels && !opt.palette) return;
+      const im = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = im.data;
+      for (let i = 0; i < d.length; i += 4) {
+        let c;
+        if (opt.levels) {
+          const step = 255 / (opt.levels - 1);
+          c = [0, 1, 2].map((k) => Math.round(d[i + k] / step) * step);
+        } else {
+          c = byLight(palettes[opt.palette], d[i], d[i + 1], d[i + 2]);
+        }
+        d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
+      }
+      ctx.putImageData(im, 0, 0);
+    }
+
+    function add(list, el) {
+      for (const opt of list) {
+        const fig = document.createElement("figure");
+        fig.innerHTML = `<div class="photo"><img src="tldr-photo.jpg" alt=""><canvas></canvas></div>
+          <figcaption>${opt.label}. ${opt.levels || opt.palette ? "" : opt.cols + " across, "}<span>${opt.note}</span></figcaption>`;
+        el.appendChild(fig);
+        const img = fig.querySelector("img"), canvas = fig.querySelector("canvas");
+        if (img.complete) render(opt, img, canvas); else img.addEventListener("load", () => render(opt, img, canvas));
+      }
+    }
+
+    add(sizes, document.getElementById("sizes"));
+    add(colors, document.getElementById("colors"));
+  </script>
+</body>
+</html>
