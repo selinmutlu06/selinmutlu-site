@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>music options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #fff5f8; --text: #4a3239; --muted: #9a7a82; --rule: #f3d6e1; --accent: #d64f80; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1d1418; --text: #f3e4ea; --muted: #a98a95; --rule: #3a2a31; --accent: #f08bb0; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 "Newsreader", Georgia, serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 56px 20px 120px; }
+  .label { color: var(--muted); font-size: 0.9em; margin: 4em 0 1.2em; padding-top: 1.2em; border-top: 1px solid var(--rule); }
+  .label:first-of-type { margin-top: 1em; }
+  h1 { font-size: 1.1em; font-weight: 500; margin: 0 0 1em; line-height: 1.4; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .playall { color: var(--accent); font-size: 0.95em; }
+  .playall:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; }
+  .head h1 { margin: 0 0 1em; }
+  .t { display: block; line-height: 1.3; }
+  .a { display: block; color: var(--muted); font-size: 0.92em; line-height: 1.3; }
+  .playing .t { color: var(--accent); }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  /* ---------- A: cover grid ---------- */
+  .gridA { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 16px; }
+  @media (max-width: 560px) { .gridA { grid-template-columns: repeat(2, 1fr); } }
+  .gridA button { text-align: left; }
+  .gridA .art { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
+  .gridA .art::after { content: "\25B6"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 22px; background: rgba(0,0,0,.3); opacity: 0; transition: opacity .15s; }
+  .gridA button:hover .art::after, .gridA button:focus-visible .art::after { opacity: 1; }
+  .gridA .playing .art::after { content: "\275A\275A"; opacity: 1; font-size: 16px; }
+  .gridA .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); width: 0; z-index: 1; }
+
+  /* ---------- B: records ---------- */
+  .gridB { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 16px; }
+  @media (max-width: 560px) { .gridB { grid-template-columns: repeat(2, 1fr); } }
+  .gridB button { text-align: left; }
+  .gridB .sleeve { position: relative; aspect-ratio: 1; margin-bottom: 8px; }
+  .gridB .vinyl {
+    position: absolute; inset: 4%; border-radius: 50%;
+    background: repeating-radial-gradient(circle, #1a1a1a 0 2px, #262626 2px 3px);
+    transition: transform .35s ease;
+  }
+  .gridB .vinyl .label-art { position: absolute; inset: 33%; border-radius: 50%; overflow: hidden; border: 2px solid #111; }
+  .gridB .vinyl .label-art::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--bg); }
+  .gridB .cover { position: absolute; inset: 0; border-radius: 3px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .gridB button:hover .vinyl { transform: translateX(14%); }
+  .gridB .playing .vinyl { transform: translateX(34%); }
+  .gridB .playing .label-art { animation: spin 2.4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .gridB .playing .label-art { animation: none; } }
+
+  /* ---------- C: list + now playing ---------- */
+  .listC { list-style: none; margin: 0; padding: 0; }
+  .listC li { border-bottom: 1px solid var(--rule); }
+  .listC button { display: grid; grid-template-columns: 1.6em 44px 1fr auto; gap: 14px; align-items: center; width: 100%; padding: 8px 0; text-align: left; }
+  .listC .n { color: var(--muted); font-size: 0.9em; text-align: right; }
+  .listC .art { width: 44px; height: 44px; border-radius: 4px; overflow: hidden; }
+  .listC .src { color: var(--muted); font-size: 0.8em; }
+  .listC button:hover .t { color: var(--accent); }
+  .listC .playing .n { color: var(--accent); }
+  .nowC { display: grid; grid-template-columns: 96px 1fr; gap: 18px; align-items: center; margin: 0 0 1.4em; }
+  .nowC .art { width: 96px; height: 96px; border-radius: 6px; overflow: hidden; background: var(--rule); }
+  .nowC .ctrl { display: flex; gap: 16px; margin-top: 6px; color: var(--accent); }
+  .nowC .track { height: 3px; background: var(--rule); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .nowC .fill { height: 100%; width: 0; background: var(--accent); }
+
+  /* ---------- D: fanned stack ---------- */
+  .stackD { position: relative; height: 230px; margin: 10px 0 18px; }
+  .stackD button { position: absolute; top: 20px; left: 50%; width: 170px; height: 170px; margin-left: -85px; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: transform .35s ease; }
+  .stackD button.playing { box-shadow: 0 0 0 3px var(--accent), 0 6px 16px rgba(0,0,0,.25); }
+  .capD { text-align: center; min-height: 3em; }
+  .capD .hint { color: var(--muted); font-size: 0.92em; }
+  @media (max-width: 560px) { .stackD button { width: 120px; height: 120px; margin-left: -60px; } .stackD { height: 180px; } }
+
+  /* ---------- E: covers only, big strip ---------- */
+  .stripE { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+  .stripE button { flex: none; width: 200px; scroll-snap-align: start; text-align: left; }
+  .stripE .art { width: 200px; height: 200px; border-radius: 4px; overflow: hidden; margin-bottom: 8px; position: relative; }
+  .stripE .playing .art { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .stripE .eq { position: absolute; right: 8px; bottom: 8px; display: none; gap: 2px; align-items: flex-end; height: 16px; }
+  .stripE .playing .eq { display: flex; }
+  .stripE .eq i { width: 3px; background: #fff; animation: eq 0.8s ease-in-out infinite alternate; }
+  .stripE .eq i:nth-child(2) { animation-delay: .2s; } .stripE .eq i:nth-child(3) { animation-delay: .4s; }
+  @keyframes eq { from { height: 3px; } to { height: 16px; } }
+
+  .ghost { position: fixed; width: 1px; height: 1px; left: -10px; top: -10px; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<main>
+  <p class="label">A. cover grid. tap a cover to play, pink bar shows progress</p>
+  <div class="head"><h1>music</h1><button class="playall" data-v="A">play all</button></div>
+  <div class="gridA" id="A"></div>
+
+  <p class="label">B. records. the vinyl slides out of the sleeve and spins while it plays</p>
+  <div class="head"><h1>music</h1><button class="playall" data-v="B">play all</button></div>
+  <div class="gridB" id="B"></div>
+
+  <p class="label">C. tracklist with a now playing box on top</p>
+  <h1>music</h1>
+  <div class="nowC" id="nowC">
+    <div class="art"><img alt="" id="nowArt" src="art/covers/talk.jpg"></div>
+    <div>
+      <span class="t" id="nowT">talk</span>
+      <span class="a" id="nowA">beabadoobee</span>
+      <div class="ctrl"><button id="prevC">prev</button><button id="playC">play all</button><button id="nextC">next</button></div>
+      <div class="track"><div class="fill" id="fillC"></div></div>
+    </div>
+  </div>
+  <ul class="listC" id="C"></ul>
+
+  <p class="label">D. fanned stack. covers spread out, tap one to play</p>
+  <div class="head"><h1>music</h1><button class="playall" data-v="D">play all</button></div>
+  <div class="stackD" id="D"></div>
+  <div class="capD" id="capD"><span class="hint">tap a cover</span></div>
+
+  <p class="label">E. one row of big covers you scroll sideways</p>
+  <div class="head"><h1>music</h1><button class="playall" data-v="E">play all</button></div>
+  <div class="stripE" id="E"></div>
+
+  <div id="yt"></div>
+</main>
+
+<script>
+// apple 30 second previews where available, youtube (hidden) for the rest.
+const songs = [
+  { title: "talk", artist: "beabadoobee", cover: "art/covers/talk.jpg", yt: "hCw80xpI3k0", start: 27 },
+  { title: "stolen from each other", artist: "nova charisma", cover: "art/covers/stolen-from-each-other.jpg",
+    preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b0/ba/32/b0ba32c6-8fa2-de0a-ec7a-695626109301/mzaf_7598294513509320572.plus.aac.p.m4a" },
+  { title: "sunday", artist: "the cranberries", cover: "art/covers/sunday.jpg",
+    preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/35/5c/9f/355c9fe2-a1d5-736c-c7cc-ea9db6bbce45/mzaf_3964677411498320464.plus.aac.p.m4a" },
+  { title: "my own worst enemy", artist: "lit", cover: "art/covers/my-own-worst-enemy.jpg",
+    preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b2/9c/00/b29c007f-4c90-8b7c-5c02-8b01624502e5/mzaf_1804946303256204758.plus.aac.p.m4a" },
+  { title: "can’t take it!", artist: "autumn! and summrs!", cover: "art/covers/cant-take-it.jpg", yt: "a4KF63gcOQI", start: 0 },
+  { title: "hello hello", artist: "paramore", cover: "art/covers/hello-hello.jpg", yt: "tVZo5hvj2OM", start: 0 },
+  { title: "oh yeah?", artist: "steve lacy", cover: "art/covers/oh-yeah.jpg",
+    preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3d/f4/e2/3df4e2b3-c8ec-5484-fdd1-5fe8a943014d/mzaf_5036834163941053775.plus.aac.p.m4a" },
+  { title: "somebody told me", artist: "the killers", cover: "art/covers/somebody-told-me.jpg",
+    preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/63/87/bc/6387bc94-49fa-5511-43f4-ed6ee8fe0b4d/mzaf_13833190007925520351.plus.aac.p.m4a" },
+];
+
+/* ---------- one shared player ---------- */
+const P = { i: null, view: null, all: false, audio: null, yt: null, ytReady: false, pending: null };
+const listeners = [];
+const emit = () => listeners.forEach(f => f());
+
+window.onYouTubeIframeAPIReady = () => {
+  const host = document.createElement("div");
+  host.className = "ghost";
+  document.getElementById("yt").appendChild(host);
+  P.yt = new YT.Player(host, {
+    width: 1, height: 1,
+    playerVars: { playsinline: 1 },
+    events: {
+      onReady: () => { P.ytReady = true; if (P.pending) { const p = P.pending; P.pending = null; p(); } },
+      onStateChange: e => { if (e.data === YT.PlayerState.ENDED) ended(); },
+    },
+  });
+};
+const tag = document.createElement("script");
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(tag);
+
+function stopAll() {
+  if (P.audio) { P.audio.pause(); P.audio = null; }
+  if (P.yt && P.ytReady) P.yt.stopVideo();
+}
+
+function play(i, view, all) {
+  stopAll();
+  P.i = i; P.view = view; P.all = !!all;
+  const s = songs[i];
+  if (s.preview) {
+    const a = new Audio(s.preview);
+    P.audio = a;
+    a.onended = () => { if (P.audio === a) ended(); };
+    a.play().catch(() => {});
+  } else {
+    const go = () => P.yt.loadVideoById({ videoId: s.yt, startSeconds: s.start || 0 });
+    P.ytReady ? go() : (P.pending = go);
+  }
+  emit();
+}
+
+function stop() { stopAll(); P.i = null; P.all = false; emit(); }
+function ended() {
+  if (P.all && P.i < songs.length - 1) play(P.i + 1, P.view, true);
+  else stop();
+}
+function toggle(i, view) { (P.i === i && P.view === view) ? stop() : play(i, view, false); }
+function progress() {
+  if (P.i === null) return 0;
+  if (P.audio && P.audio.duration) return P.audio.currentTime / P.audio.duration;
+  if (!songs[P.i].preview && P.yt && P.ytReady && P.yt.getDuration) {
+    const d = P.yt.getDuration(), st = songs[P.i].start || 0;
+    return d ? Math.max(0, (P.yt.getCurrentTime() - st) / (d - st)) : 0;
+  }
+  return 0;
+}
+
+document.querySelectorAll(".playall").forEach(b => b.addEventListener("click", () => {
+  const v = b.dataset.v;
+  (P.view === v && P.all) ? stop() : play(0, v, true);
+}));
+listeners.push(() => document.querySelectorAll(".playall").forEach(b => {
+  b.textContent = (P.view === b.dataset.v && P.all) ? "stop" : "play all";
+}));
+
+const art = s => `<img alt="" loading="lazy" src="${s.cover}">`;
+const words = s => `<span class="t">${s.title}</span><span class="a">${s.artist}</span>`;
+function mark(view, sel) {
+  listeners.push(() => document.querySelectorAll(sel).forEach((b, i) => {
+    const on = P.view === view && P.i === i;
+    b.classList.toggle("playing", on);
+    b.setAttribute("aria-pressed", on);
+  }));
+}
+function build(view, html, sel) {
+  const root = document.getElementById(view);
+  songs.forEach((s, i) => {
+    root.insertAdjacentHTML("beforeend", html(s, i));
+  });
+  root.querySelectorAll(sel).forEach((b, i) => {
+    b.setAttribute("aria-label", "play " + songs[i].title + " by " + songs[i].artist);
+    b.addEventListener("click", () => toggle(i, view));
+  });
+  mark(view, "#" + view + " " + sel);
+}
+
+/* A */
+build("A", s => `<button type="button"><div class="art">${art(s)}<span class="bar"></span></div>${words(s)}</button>`, "button");
+/* B */
+build("B", s => `<button type="button"><div class="sleeve"><div class="vinyl"><div class="label-art">${art(s)}</div></div><div class="cover">${art(s)}</div></div>${words(s)}</button>`, "button");
+/* C */
+build("C", (s, i) => `<li><button type="button"><span class="n">${i + 1}</span><span class="art">${art(s)}</span><span>${words(s)}</span></button></li>`, "button");
+document.getElementById("prevC").onclick = () => play(Math.max(0, (P.view === "C" && P.i !== null ? P.i : 1) - 1), "C", true);
+document.getElementById("nextC").onclick = () => play(Math.min(songs.length - 1, (P.view === "C" && P.i !== null ? P.i : -1) + 1), "C", true);
+document.getElementById("playC").onclick = () => (P.view === "C" && P.i !== null) ? stop() : play(0, "C", true);
+listeners.push(() => {
+  const s = songs[P.view === "C" && P.i !== null ? P.i : 0];
+  document.getElementById("nowArt").src = s.cover;
+  document.getElementById("nowT").textContent = s.title;
+  document.getElementById("nowA").textContent = s.artist;
+  document.getElementById("playC").textContent = (P.view === "C" && P.i !== null) ? "pause" : "play all";
+  document.getElementById("nowC").classList.toggle("playing", P.view === "C" && P.i !== null);
+});
+/* D */
+build("D", s => `<button type="button">${art(s)}</button>`, "button");
+function fan() {
+  const bs = document.querySelectorAll("#D button");
+  const w = document.getElementById("D").clientWidth;
+  const spread = Math.min(70, (w - 180) / (bs.length - 1));
+  const mid = (bs.length - 1) / 2;
+  bs.forEach((b, i) => {
+    const on = P.view === "D" && P.i === i;
+    const k = i - mid;
+    b.style.transform = `translateX(${k * spread}px) rotate(${k * 4}deg) translateY(${Math.abs(k) * 4 - (on ? 18 : 0)}px)`;
+    b.style.zIndex = on ? 50 : 10 + i;
+  });
+  const cap = document.getElementById("capD");
+  cap.innerHTML = P.view === "D" && P.i !== null ? `<div class="playing">${words(songs[P.i])}</div>` : `<span class="hint">tap a cover</span>`;
+}
+listeners.push(fan); addEventListener("resize", fan);
+/* E */
+build("E", s => `<button type="button"><div class="art">${art(s)}<span class="eq"><i></i><i></i><i></i></span></div>${words(s)}</button>`, "button");
+
+emit();
+
+/* progress bars */
+(function tick() {
+  const p = Math.min(1, progress());
+  document.querySelectorAll("#A .bar").forEach((b, i) => b.style.width = (P.view === "A" && P.i === i ? p * 100 : 0) + "%");
+  document.getElementById("fillC").style.width = (P.view === "C" ? p * 100 : 0) + "%";
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
