@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>photo filters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #fff5f8; --ink: #4a3239; --muted: #9a7a82; --rule: #f3d6e1; --accent: #d64f80; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1f1418; --ink: #f3e3e9; --muted: #a98a95; --rule: #3a2a31; --accent: #f08bb0; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.5 "Newsreader", Georgia, serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 16px 80px; }
+  h1 { font-size: 1.4em; font-weight: 500; margin: 0 0 4px; }
+  h2 { font-size: 1em; font-weight: 500; color: var(--muted); margin: 2.4em 0 0.8em; border-top: 1px solid var(--rule); padding-top: 1em; }
+  p.note { color: var(--muted); margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
+  .grid.huge { grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); }
+  @media (max-width: 520px) { .grid.huge { grid-template-columns: 1fr; } }
+  .grid.big { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  figure { margin: 0; }
+  figure canvas, figure img { display: block; width: 100%; aspect-ratio: 1; border-radius: 2px; object-fit: cover; }
+  canvas.px { image-rendering: pixelated; }
+  figcaption { font-size: 0.85em; margin-top: 6px; }
+  figcaption span { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>photo filters</h1>
+  <p class="note">every version is made live from home-photo.jpg. numbers are labels so you can tell me which one.</p>
+
+  <h2>your picks, more pixels</h2>
+  <div class="grid huge" id="picks"></div>
+
+  <h2>pixelated, finer (shown bigger so you can see the pixels)</h2>
+  <div class="grid big" id="fine"></div>
+
+  <h2>pixelated, full color</h2>
+  <div class="grid" id="pixel"></div>
+
+  <h2>pixelated, limited colors</h2>
+  <div class="grid" id="palette"></div>
+
+  <h2>dithered, more bits (more shades)</h2>
+  <div class="grid big" id="bits"></div>
+
+  <h2>dithered</h2>
+  <div class="grid" id="dither"></div>
+
+  <h2>dots, halftone &amp; text</h2>
+  <div class="grid" id="dots"></div>
+
+  <h2>color filters</h2>
+  <div class="grid" id="css"></div>
+
+  <h2>other effects</h2>
+  <div class="grid" id="fx"></div>
+</main>
+
+<script>
+const SRC = 'home-photo.jpg';
+const OUT = 600;
+let n = 0;
+
+function card(section, label, el) {
+  n++;
+  const f = document.createElement('figure');
+  const cap = document.createElement('figcaption');
+  cap.innerHTML = `${n}. ${label}`;
+  f.append(el, cap);
+  document.getElementById(section).append(f);
+}
+
+function canvas(w, h, px) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h || w;
+  if (px) c.className = 'px';
+  return c;
+}
+
+// downscale the photo to w x w and return its pixels
+function sample(img, w) {
+  const c = canvas(w);
+  const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(img, 0, 0, w, w);
+  return { c, x, d: x.getImageData(0, 0, w, w) };
+}
+
+const lum = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+
+function nearest(r, g, b, pal) {
+  let best = pal[0], bd = 1e9;
+  for (const p of pal) {
+    const d = (r - p[0]) ** 2 + (g - p[1]) ** 2 + (b - p[2]) ** 2;
+    if (d < bd) { bd = d; best = p; }
+  }
+  return best;
+}
+
+// simple k-means palette from the photo
+function kmeans(d, k) {
+  const px = [];
+  for (let i = 0; i < d.data.length; i += 4 * 3) px.push([d.data[i], d.data[i + 1], d.data[i + 2]]);
+  let cs = Array.from({ length: k }, (_, i) => px[Math.floor((i + 0.5) * px.length / k)].slice());
+  for (let it = 0; it < 10; it++) {
+    const sum = cs.map(() => [0, 0, 0, 0]);
+    for (const p of px) {
+      let bi = 0, bd = 1e9;
+      cs.forEach((c, i) => { const dd = (p[0]-c[0])**2 + (p[1]-c[1])**2 + (p[2]-c[2])**2; if (dd < bd) { bd = dd; bi = i; } });
+      const s = sum[bi]; s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; s[3]++;
+    }
+    cs = cs.map((c, i) => sum[i][3] ? sum[i].slice(0, 3).map(v => v / sum[i][3]) : c);
+  }
+  return cs.map(c => c.map(Math.round));
+}
+
+function mapPalette(img, w, pal) {
+  const s = sample(img, w);
+  const a = s.d.data;
+  for (let i = 0; i < a.length; i += 4) {
+    const p = nearest(a[i], a[i + 1], a[i + 2], pal);
+    a[i] = p[0]; a[i + 1] = p[1]; a[i + 2] = p[2];
+  }
+  s.x.putImageData(s.d, 0, 0);
+  s.c.className = 'px';
+  return s.c;
+}
+
+function ramp(img, w, cols) {
+  const pal = cols.map(hex);
+  const s = sample(img, w);
+  const a = s.d.data;
+  for (let i = 0; i < a.length; i += 4) {
+    const l = lum(a[i], a[i + 1], a[i + 2]) / 256;
+    const p = pal[Math.min(pal.length - 1, Math.floor(l * pal.length))];
+    a[i] = p[0]; a[i + 1] = p[1]; a[i + 2] = p[2];
+  }
+  s.x.putImageData(s.d, 0, 0);
+  s.c.className = 'px';
+  return s.c;
+}
+
+function floyd(img, w, pal, gray) {
+  const s = sample(img, w);
+  const a = s.d.data;
+  const f = new Float32Array(w * w * 3);
+  for (let i = 0, j = 0; i < a.length; i += 4, j += 3) {
+    if (gray) { const l = lum(a[i], a[i+1], a[i+2]); f[j] = f[j+1] = f[j+2] = l; }
+    else { f[j] = a[i]; f[j+1] = a[i+1]; f[j+2] = a[i+2]; }
+  }
+  const add = (x, y, e, k) => {
+    if (x < 0 || x >= w || y >= w) return;
+    const j = (y * w + x) * 3;
+    f[j] += e[0] * k; f[j+1] += e[1] * k; f[j+2] += e[2] * k;
+  };
+  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+    const j = (y * w + x) * 3;
+    const p = nearest(f[j], f[j+1], f[j+2], pal);
+    const e = [f[j] - p[0], f[j+1] - p[1], f[j+2] - p[2]];
+    const i = (y * w + x) * 4;
+    a[i] = p[0]; a[i+1] = p[1]; a[i+2] = p[2];
+    add(x + 1, y, e, 7/16); add(x - 1, y + 1, e, 3/16); add(x, y + 1, e, 5/16); add(x + 1, y + 1, e, 1/16);
+  }
+  s.x.putImageData(s.d, 0, 0);
+  s.c.className = 'px';
+  return s.c;
+}
+
+function mix(a, b, t) { return a.map((v, i) => Math.round(v + (b[i] - v) * t)); }
+function ditherRamp(img, w, levels, dark, light, lift) {
+  const [d, l] = [hex(dark), hex(light)];
+  const pal = Array.from({ length: levels }, (_, i) => mix(d, l, i / (levels - 1)));
+  const s = sample(img, w);
+  const a = s.d.data;
+  const f = new Float32Array(w * w);
+  for (let i = 0; i < f.length; i++) {
+    let v = lum(a[i*4], a[i*4+1], a[i*4+2]) / 255;
+    if (lift) v = Math.pow(v, 0.8);
+    f[i] = v * (levels - 1);
+  }
+  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+    const j = y * w + x;
+    const q = Math.max(0, Math.min(levels - 1, Math.round(f[j])));
+    const e = f[j] - q;
+    if (x + 1 < w) f[j + 1] += e * 7/16;
+    if (y + 1 < w) {
+      if (x > 0) f[j + w - 1] += e * 3/16;
+      f[j + w] += e * 5/16;
+      if (x + 1 < w) f[j + w + 1] += e * 1/16;
+    }
+    const p = pal[q];
+    a[j*4] = p[0]; a[j*4+1] = p[1]; a[j*4+2] = p[2];
+  }
+  s.x.putImageData(s.d, 0, 0);
+  s.c.className = 'px';
+  return s.c;
+}
+
+const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+function bayer(img, w, dark, light) {
+  const [d, l] = [hex(dark), hex(light)];
+  const s = sample(img, w);
+  const a = s.d.data;
+  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    const v = lum(a[i], a[i+1], a[i+2]) / 255;
+    const p = v > (BAYER[y % 4][x % 4] + 0.5) / 16 ? l : d;
+    a[i] = p[0]; a[i+1] = p[1]; a[i+2] = p[2];
+  }
+  s.x.putImageData(s.d, 0, 0);
+  s.c.className = 'px';
+  return s.c;
+}
+
+function dotsGrid(img, cells, bg, ink, mode) {
+  const s = sample(img, cells);
+  const a = s.d.data;
+  const c = canvas(OUT);
+  const x = c.getContext('2d');
+  x.fillStyle = bg; x.fillRect(0, 0, OUT, OUT);
+  const cs = OUT / cells;
+  for (let gy = 0; gy < cells; gy++) for (let gx = 0; gx < cells; gx++) {
+    const i = (gy * cells + gx) * 4;
+    const [r, g, b] = [a[i], a[i+1], a[i+2]];
+    const l = lum(r, g, b) / 255;
+    const cx = gx * cs + cs / 2, cy = gy * cs + cs / 2;
+    if (mode === 'halftone') {
+      x.fillStyle = ink;
+      const rad = (1 - l) * cs * 0.62;
+      x.beginPath(); x.arc(cx, cy, rad, 0, 7); x.fill();
+    } else if (mode === 'color') {
+      x.fillStyle = `rgb(${r},${g},${b})`;
+      x.beginPath(); x.arc(cx, cy, cs * 0.44, 0, 7); x.fill();
+    } else if (mode === 'colorsize') {
+      x.fillStyle = `rgb(${r},${g},${b})`;
+      x.beginPath(); x.arc(cx, cy, (0.25 + 0.75 * (1 - l * 0.7)) * cs * 0.5, 0, 7); x.fill();
+    } else if (mode === 'brick') {
+      x.fillStyle = `rgb(${r},${g},${b})`;
+      x.fillRect(gx * cs, gy * cs, cs, cs);
+      x.fillStyle = 'rgba(255,255,255,0.18)';
+      x.beginPath(); x.arc(cx, cy, cs * 0.3, 0, 7); x.fill();
+      x.strokeStyle = 'rgba(0,0,0,0.15)'; x.lineWidth = 1;
+      x.stroke();
+    } else if (mode === 'lines') {
+      x.strokeStyle = ink; x.lineWidth = (1 - l) * cs * 0.9;
+      x.beginPath(); x.moveTo(gx * cs, cy); x.lineTo(gx * cs + cs, cy); x.stroke();
+    }
+  }
+  return c;
+}
+
+function ascii(img, cols, bg, ink, colored) {
+  const chars = ' .:-=+*#%@';
+  const s = sample(img, cols);
+  const a = s.d.data;
+  const c = canvas(OUT);
+  const x = c.getContext('2d');
+  x.fillStyle = bg; x.fillRect(0, 0, OUT, OUT);
+  const cs = OUT / cols;
+  x.font = `${cs * 1.1}px ui-monospace, Menlo, monospace`;
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  for (let gy = 0; gy < cols; gy++) for (let gx = 0; gx < cols; gx++) {
+    const i = (gy * cols + gx) * 4;
+    const l = lum(a[i], a[i+1], a[i+2]) / 255;
+    const ch = colored ? chars[Math.floor(l * (chars.length - 1)) + 0] : chars[Math.floor((1 - l) * (chars.length - 1))];
+    x.fillStyle = colored ? `rgb(${a[i]},${a[i+1]},${a[i+2]})` : ink;
+    x.fillText(colored ? '#' : ch, gx * cs + cs / 2, gy * cs + cs / 2);
+  }
+  return c;
+}
+
+function full(img) {
+  const c = canvas(OUT);
+  const x = c.getContext('2d');
+  x.drawImage(img, 0, 0, OUT, OUT);
+  return { c, x, d: x.getImageData(0, 0, OUT, OUT) };
+}
+
+function edges(img, ink, bg) {
+  const s = full(img);
+  const a = s.d.data, w = OUT;
+  const L = new Float32Array(w * w);
+  for (let i = 0; i < L.length; i++) L[i] = lum(a[i*4], a[i*4+1], a[i*4+2]);
+  const [ik, bk] = [hex(ink), hex(bg)];
+  for (let y = 1; y < w - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const p = (dx, dy) => L[(y + dy) * w + x + dx];
+    const gx = -p(-1,-1) - 2*p(-1,0) - p(-1,1) + p(1,-1) + 2*p(1,0) + p(1,1);
+    const gy = -p(-1,-1) - 2*p(0,-1) - p(1,-1) + p(-1,1) + 2*p(0,1) + p(1,1);
+    const m = Math.min(1, Math.hypot(gx, gy) / 260);
+    const i = (y * w + x) * 4;
+    for (let k = 0; k < 3; k++) a[i + k] = bk[k] + (ik[k] - bk[k]) * m;
+  }
+  s.x.putImageData(s.d, 0, 0);
+  return s.c;
+}
+
+function rgbShift(img, off) {
+  const s = full(img);
+  const src = new Uint8ClampedArray(s.d.data);
+  const a = s.d.data, w = OUT;
+  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    const r = (y * w + Math.min(w - 1, x + off)) * 4;
+    const b = (y * w + Math.max(0, x - off)) * 4;
+    a[i] = src[r]; a[i + 2] = src[b + 2];
+  }
+  s.x.putImageData(s.d, 0, 0);
+  return s.c;
+}
+
+function scanlines(img, cells) {
+  const s = sample(img, cells);
+  const c = canvas(OUT);
+  const x = c.getContext('2d');
+  x.imageSmoothingEnabled = false;
+  x.drawImage(s.c, 0, 0, OUT, OUT);
+  x.fillStyle = 'rgba(0,0,0,0.28)';
+  const cs = OUT / cells;
+  for (let y = 0; y < OUT; y += cs) x.fillRect(0, y + cs * 0.6, OUT, cs * 0.4);
+  return c;
+}
+
+function glitch(img) {
+  const c = canvas(OUT);
+  const x = c.getContext('2d');
+  x.drawImage(img, 0, 0, OUT, OUT);
+  let seed = 7;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let k = 0; k < 14; k++) {
+    const y = rnd() * OUT, h = 4 + rnd() * 26, dx = (rnd() - 0.5) * 60;
+    x.drawImage(c, 0, y, OUT, h, dx, y, OUT, h);
+  }
+  return c;
+}
+
+function sortPixels(img) {
+  const s = full(img);
+  const a = s.d.data, w = OUT;
+  for (let y = 0; y < w; y++) {
+    let run = [];
+    const flush = (end) => {
+      run.sort((p, q) => lum(...p) - lum(...q));
+      run.forEach((p, k) => { const i = (y * w + end - run.length + k) * 4; a[i] = p[0]; a[i+1] = p[1]; a[i+2] = p[2]; });
+      run = [];
+    };
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (lum(a[i], a[i+1], a[i+2]) > 150) run.push([a[i], a[i+1], a[i+2]]);
+      else if (run.length) flush(x);
+    }
+    if (run.length) flush(w);
+  }
+  s.x.putImageData(s.d, 0, 0);
+  return s.c;
+}
+
+function vignette(img) {
+  const c = canvas(OUT);
+  const x = c.getContext('2d');
+  x.filter = 'sepia(0.25) contrast(1.05) saturate(0.9)';
+  x.drawImage(img, 0, 0, OUT, OUT);
+  x.filter = 'none';
+  const g = x.createRadialGradient(OUT/2, OUT/2, OUT*0.3, OUT/2, OUT/2, OUT*0.75);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(40,20,10,0.55)');
+  x.fillStyle = g; x.fillRect(0, 0, OUT, OUT);
+  return c;
+}
+
+function grain(img) {
+  const s = full(img);
+  const a = s.d.data;
+  for (let i = 0; i < a.length; i += 4) {
+    const l = lum(a[i], a[i+1], a[i+2]);
+    const v = Math.max(0, Math.min(255, l + (Math.random() - 0.5) * 70));
+    a[i] = a[i+1] = a[i+2] = v;
+  }
+  s.x.putImageData(s.d, 0, 0);
+  return s.c;
+}
+
+function blurUp(img, cells) {
+  const s = sample(img, cells);
+  const c = canvas(OUT);
+  const x = c.getContext('2d');
+  x.imageSmoothingEnabled = true;
+  x.drawImage(s.c, 0, 0, OUT, OUT);
+  return c;
+}
+
+const img = new Image();
+img.onload = () => {
+  // her picks (51 grid pink, 44 b&w 1-bit) at higher resolution
+  [160, 200, 260, 320].forEach(w => card('picks', `grid pattern, pink, ${w} across`, bayer(img, w, '#d64f80', '#fff5f8')));
+  [260, 320, 400, 500].forEach(w => card('picks', `black &amp; white, 1-bit, ${w} across`, floyd(img, w, [[20,20,20],[245,245,245]], true)));
+
+  // finer pixel steps, plain and with a little extra crispness
+  [64, 72, 80, 90, 100, 110, 120, 135, 150].forEach(w => {
+    const s = sample(img, w); s.c.className = 'px';
+    card('fine', `${w} across`, s.c);
+  });
+  [80, 100, 120].forEach(w => {
+    const c = canvas(w, w, true); const x = c.getContext('2d');
+    x.filter = 'contrast(1.12) saturate(1.15)';
+    x.drawImage(sample(img, w).c, 0, 0);
+    card('fine', `${w} across, a bit more contrast`, c);
+  });
+
+  // pixelated full color
+  [12, 20, 32, 45, 64, 96, 140].forEach(w => {
+    const s = sample(img, w); s.c.className = 'px';
+    card('pixel', `${w} across${w === 45 ? ' <span>(current hover)</span>' : ''}`, s.c);
+  });
+  const g = sample(img, 45); const ga = g.d.data;
+  for (let i = 0; i < ga.length; i += 4) ga[i] = ga[i+1] = ga[i+2] = lum(ga[i], ga[i+1], ga[i+2]);
+  g.x.putImageData(g.d, 0, 0); g.c.className = 'px';
+  card('pixel', '45 across, black &amp; white', g.c);
+  card('pixel', '24 across, smoothed <span>(blurry pixels)</span>', blurUp(img, 24));
+
+  // limited palettes
+  const base = sample(img, 120).d;
+  [4, 8, 16].forEach(k => card('palette', `45 across, ${k} colors from the photo`, mapPalette(img, 45, kmeans(base, k))));
+  card('palette', '64 across, 6 colors from the photo', mapPalette(img, 64, kmeans(base, 6)));
+  card('palette', 'site pink, 4 shades', ramp(img, 45, ['#4a3239', '#9a5d70', '#d64f80', '#fff5f8']));
+  card('palette', 'site pink, 6 shades', ramp(img, 64, ['#2e1d23', '#4a3239', '#8a4a60', '#d64f80', '#f3a9c3', '#fff5f8']));
+  card('palette', 'old handheld green', ramp(img, 64, ['#0f380f', '#306230', '#8bac0f', '#9bbc0f']));
+  card('palette', 'duke blue, 4 shades', ramp(img, 64, ['#001a33', '#00539b', '#7fb2e5', '#f2f7fc']));
+  card('palette', 'warm sunset', ramp(img, 64, ['#2b1b3d', '#7b2d5e', '#e0607e', '#f7b267', '#fde8c9']));
+  card('palette', 'black &amp; white, 4 grays', ramp(img, 64, ['#1a1a1a', '#5c5c5c', '#a8a8a8', '#f2f2f2']));
+
+  // more bits
+  [[2, 4], [3, 8], [4, 16]].forEach(([b, lv]) => {
+    card('bits', `${b}-bit pink ink on cream, ${lv} shades, 200 across`, ditherRamp(img, 200, lv, '#4a3239', '#fff5f8', true));
+    card('bits', `${b}-bit pink ink on cream, ${lv} shades, 120 across`, ditherRamp(img, 120, lv, '#4a3239', '#fff5f8', true));
+    card('bits', `${b}-bit black &amp; white, ${lv} shades, 200 across`, ditherRamp(img, 200, lv, '#141414', '#f5f5f5', true));
+  });
+  card('bits', '2-bit site pink to cream, 4 shades', ditherRamp(img, 160, 4, '#4a3239', '#f3a9c3', true));
+  card('bits', '2-bit duke blue, 4 shades', ditherRamp(img, 160, 4, '#001a33', '#f2f7fc', true));
+  card('bits', '3-bit, 300 across <span>(finest)</span>', ditherRamp(img, 300, 8, '#4a3239', '#fff5f8', true));
+
+  // dithering
+  card('dither', 'black &amp; white, 1-bit', floyd(img, 200, [[20,20,20],[245,245,245]], true));
+  card('dither', 'pink ink on cream, 1-bit', floyd(img, 200, [hex('#4a3239'), hex('#fff5f8')], true));
+  card('dither', 'chunky 1-bit, 100 across', floyd(img, 100, [hex('#4a3239'), hex('#fff5f8')], true));
+  card('dither', 'site pink, 4 shades', ditherRamp(img, 160, 4, '#4a3239', '#fff5f8', true));
+  card('dither', '8 colors from the photo', floyd(img, 160, kmeans(base, 8)));
+  card('dither', '16 colors from the photo', floyd(img, 200, kmeans(base, 16)));
+  card('dither', 'grid pattern, black &amp; white', bayer(img, 160, '#1a1a1a', '#f2f2f2'));
+  card('dither', 'grid pattern, pink', bayer(img, 120, '#d64f80', '#fff5f8'));
+  card('dither', 'grid pattern, duke blue', bayer(img, 120, '#00539b', '#f2f7fc'));
+
+  // dots / text
+  card('dots', 'halftone, dark ink', dotsGrid(img, 60, '#fff5f8', '#4a3239', 'halftone'));
+  card('dots', 'halftone, pink ink', dotsGrid(img, 60, '#fff5f8', '#d64f80', 'halftone'));
+  card('dots', 'halftone, big dots', dotsGrid(img, 32, '#fff5f8', '#4a3239', 'halftone'));
+  card('dots', 'color dots', dotsGrid(img, 45, '#fff5f8', '', 'color'));
+  card('dots', 'color dots, sized by brightness', dotsGrid(img, 45, '#1f1418', '', 'colorsize'));
+  card('dots', 'toy brick blocks', dotsGrid(img, 32, '#fff', '', 'brick'));
+  card('dots', 'line engraving', dotsGrid(img, 70, '#fff5f8', '#4a3239', 'lines'));
+  card('dots', 'text characters', ascii(img, 70, '#fff5f8', '#4a3239'));
+  card('dots', 'text characters, in color', ascii(img, 60, '#1f1418', '', true));
+
+  // css-style color filters
+  const filters = [
+    ['original', 'none'],
+    ['black &amp; white', 'grayscale(1)'],
+    ['high contrast black &amp; white', 'grayscale(1) contrast(1.5)'],
+    ['sepia', 'sepia(0.85)'],
+    ['warm', 'sepia(0.3) saturate(1.3) hue-rotate(-10deg)'],
+    ['cool', 'saturate(0.9) hue-rotate(15deg) brightness(1.03)'],
+    ['faded film', 'contrast(0.85) brightness(1.1) saturate(0.75) sepia(0.15)'],
+    ['punchy', 'contrast(1.2) saturate(1.5)'],
+    ['soft pastel', 'contrast(0.8) brightness(1.15) saturate(0.8)'],
+    ['dreamy blur', 'blur(2px) brightness(1.08) saturate(1.1)'],
+    ['inverted', 'invert(1)'],
+    ['hue shift', 'hue-rotate(180deg)'],
+  ];
+  filters.forEach(([label, f]) => {
+    const im = document.createElement('img'); im.src = SRC; im.style.filter = f; im.alt = '';
+    card('css', label, im);
+  });
+  // tints via canvas
+  const tint = (label, color, mode) => {
+    const c = canvas(OUT); const x = c.getContext('2d');
+    x.filter = 'grayscale(1) contrast(1.1)'; x.drawImage(img, 0, 0, OUT, OUT); x.filter = 'none';
+    x.globalCompositeOperation = mode; x.fillStyle = color; x.fillRect(0, 0, OUT, OUT);
+    card('css', label, c);
+  };
+  tint('pink tint', '#d64f80', 'screen');
+  tint('pink duotone', '#d64f80', 'multiply');
+  tint('duke blue duotone', '#00539b', 'screen');
+  tint('rose overlay', '#f3a9c3', 'overlay');
+
+  // other
+  card('fx', 'pencil outline', edges(img, '#4a3239', '#fff5f8'));
+  card('fx', 'pink outline', edges(img, '#d64f80', '#fff5f8'));
+  card('fx', 'outline on dark', edges(img, '#fff5f8', '#1f1418'));
+  card('fx', 'old tv lines', scanlines(img, 90));
+  card('fx', 'red/blue split', rgbShift(img, 8));
+  card('fx', 'glitch slices', glitch(img));
+  card('fx', 'pixel sort', sortPixels(img));
+  card('fx', 'vintage vignette', vignette(img));
+  card('fx', 'film grain, black &amp; white', grain(img));
+};
+img.src = SRC;
+</script>
+</body>
+</html>
