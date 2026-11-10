@@ -27,6 +27,7 @@
       --muted: #9a7a82;
       --rule: #f3d6e1;
       --accent: #d64f80;
+      --duke: #00539B;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -35,6 +36,7 @@
         --muted: #a98a95;
         --rule: #3a2a31;
         --accent: #f08bb0;
+        --duke: #7fb2e5;
       }
     }
 
@@ -68,6 +70,10 @@
       color: var(--accent);
       text-decoration: none;
     }
+    /* duke link in duke blue */
+    a.duke { color: var(--duke); }
+    .duke-hands { height: 1.1em; width: auto; vertical-align: -0.2em; }
+
     a:hover,
     a:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
 
@@ -137,6 +143,7 @@
       padding: 0;
     }
     li { margin: 0 0 0.45em; }
+    .interests { margin-bottom: 2.4em; }
 
     /* ---------------------------------------------------------------
        UNDER-CONSTRUCTION DRAWING SLOT
@@ -225,10 +232,15 @@
         <img class="kitty" src="kitty.gif" alt="" aria-hidden="true">
         <div>
           <h1>hi! i'm selin.</h1>
-          <p>math, computer science, &amp; psychology <span style="white-space: nowrap">@ <a href="https://www.duke.edu/" target="_blank" rel="noreferrer">duke</a></span></p>
+          <p>math, computer science, &amp; psychology <span style="white-space: nowrap">@ <a class="duke" href="https://www.duke.edu/" target="_blank" rel="noreferrer">duke</a> <img class="duke-hands" src="art/duke-hands.png" alt=""></span></p>
         </div>
       </div>
     </div>
+
+    <p>interested in ML, cognition, and the brain, with a focus on autism, plus the math underneath it all, messy data, and building solid backends</p>
+    <ul class="interests">
+      <li><a href="https://selinmutlu06.github.io/child-eeg-foundation-models/" target="_blank" rel="noreferrer">what do eeg foundation models learn about children's brains?</a></li>
+    </ul>
 
     <h2>currently</h2>
     <ul>
@@ -243,12 +255,6 @@
       <li>tech lead for duke <a href="https://dukeldoc.com/" target="_blank" rel="noreferrer">ldoc</a> committee</li>
       <li>tutor for math221 (proof-based linear algebra), calc122 (calc 2), and compsci101 (python)</li>
       <li>treasurer @ <a href="https://www.instagram.com/dukebestbuddies/" target="_blank" rel="noreferrer">best buddies</a></li>
-    </ul>
-
-    <h2>thinking about</h2>
-    <p>whether machine learning can help us understand neurodivergent trajectories, not to label people, but to get them support earlier</p>
-    <ul>
-      <li><a href="https://selinmutlu06.github.io/child-eeg-foundation-models/" target="_blank" rel="noreferrer">what do eeg foundation models learn about children's brains?</a></li>
     </ul>
 
     <h2>building</h2>

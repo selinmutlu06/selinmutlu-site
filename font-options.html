@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>font options</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: #fff5f8; color: #4a3239; display: flex; height: 100vh; }
+  nav { width: 230px; flex-shrink: 0; overflow-y: auto; padding: 16px 12px; border-right: 1px solid #f3d6e1; }
+  nav h1 { font-size: 13px; text-transform: lowercase; color: #9a7a82; margin: 0 0 10px 6px; font-weight: 500; }
+  nav h2 { font-size: 11px; color: #9a7a82; margin: 14px 0 4px 6px; font-weight: 500; text-transform: lowercase; }
+  button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 8px; border-radius: 6px; cursor: pointer; color: inherit; font-size: 17px; }
+  button:hover { background: #fde7ef; }
+  button.on { background: #d64f80; color: #fff; }
+  button small { display: block; font-family: -apple-system, system-ui, sans-serif; font-size: 10px; opacity: .6; }
+  iframe { flex: 1; border: 0; height: 100%; background: #fff5f8; }
+  p.tip { font-size: 11px; color: #9a7a82; margin: 16px 6px 0; line-height: 1.4; }
+</style>
+</head>
+<body>
+<nav>
+  <h1>fonts (use ↑ ↓ keys)</h1>
+  <div id="list"></div>
+  <p class="tip">preview only, the live site still uses newsreader</p>
+</nav>
+<iframe id="site" src="index.html"></iframe>
+<script>
+  // [name, google fonts spec, fallback stack, group]
+  const fonts = [
+    ["Newsreader", "Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400", "serif", "serif", "current"],
+    ["EB Garamond", "EB+Garamond:ital,wght@0,400;0,500;1,400", "serif", "serif"],
+    ["Cormorant Garamond", "Cormorant+Garamond:ital,wght@0,400;0,500;1,400", "serif", "serif"],
+    ["Lora", "Lora:ital,wght@0,400;0,500;1,400", "serif", "serif"],
+    ["Fraunces", "Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400", "serif", "serif"],
+    ["Instrument Serif", "Instrument+Serif:ital@0;1", "serif", "serif"],
+    ["Libre Caslon Text", "Libre+Caslon+Text:ital,wght@0,400;0,700;1,400", "serif", "serif"],
+    ["Spectral", "Spectral:ital,wght@0,400;0,500;1,400", "serif", "serif"],
+    ["Crimson Pro", "Crimson+Pro:ital,wght@0,400;0,500;1,400", "serif", "serif"],
+    ["Source Serif 4", "Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400", "serif", "serif"],
+    ["Young Serif", "Young+Serif", "serif", "serif"],
+    ["Playfair Display", "Playfair+Display:ital,wght@0,400;0,500;1,400", "serif", "serif"],
+    ["Inter", "Inter:wght@400;500", "sans-serif", "sans"],
+    ["DM Sans", "DM+Sans:ital,wght@0,400;0,500;1,400", "sans-serif", "sans"],
+    ["Outfit", "Outfit:wght@400;500", "sans-serif", "sans"],
+    ["Space Grotesk", "Space+Grotesk:wght@400;500", "sans-serif", "sans"],
+    ["Nunito", "Nunito:ital,wght@0,400;0,600;1,400", "sans-serif", "sans"],
+    ["IBM Plex Mono", "IBM+Plex+Mono:ital,wght@0,400;0,500;1,400", "monospace", "mono"],
+    ["Space Mono", "Space+Mono:ital,wght@0,400;0,700;1,400", "monospace", "mono"],
+    ["DM Mono", "DM+Mono:ital,wght@0,400;0,500;1,400", "monospace", "mono"],
+  ];
+
+  // load every font into this page so the buttons show a sample of each
+  const all = document.createElement("link");
+  all.rel = "stylesheet";
+  all.href = "https://fonts.googleapis.com/css2?" + fonts.map(f => "family=" + f[1]).join("&") + "&display=swap";
+  document.head.appendChild(all);
+
+  const list = document.getElementById("list");
+  const frame = document.getElementById("site");
+  let current = 0, lastGroup = "";
+  const buttons = fonts.map(([name, , fb, group, note], i) => {
+    if (group !== lastGroup) {
+      const h = document.createElement("h2"); h.textContent = group; list.appendChild(h); lastGroup = group;
+    }
+    const b = document.createElement("button");
+    b.style.fontFamily = `"${name}", ${fb}`;
+    b.innerHTML = `hey, i'm selin<small>${name.toLowerCase()}${note ? " (" + note + ")" : ""}</small>`;
+    b.onclick = () => apply(i);
+    list.appendChild(b);
+    return b;
+  });
+
+  function apply(i) {
+    current = i;
+    buttons.forEach((b, j) => b.classList.toggle("on", j === i));
+    const doc = frame.contentDocument;
+    if (!doc) return;
+    const [name, spec, fb] = fonts[i];
+    let link = doc.getElementById("font-preview-link");
+    if (!link) { link = doc.createElement("link"); link.id = "font-preview-link"; link.rel = "stylesheet"; doc.head.appendChild(link); }
+    link.href = "https://fonts.googleapis.com/css2?family=" + spec + "&display=swap";
+    let style = doc.getElementById("font-preview-style");
+    if (!style) { style = doc.createElement("style"); style.id = "font-preview-style"; doc.head.appendChild(style); }
+    style.textContent = `body, body * { font-family: "${name}", ${fb} !important; }`;
+  }
+
+  frame.addEventListener("load", () => apply(current));
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); apply(Math.min(current + 1, fonts.length - 1)); buttons[current].scrollIntoView({ block: "nearest" }); }
+    if (e.key === "ArrowUp") { e.preventDefault(); apply(Math.max(current - 1, 0)); buttons[current].scrollIntoView({ block: "nearest" }); }
+  });
+</script>
+</body>
+</html>
