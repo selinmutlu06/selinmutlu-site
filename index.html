@@ -23,12 +23,11 @@
   <style>
     /* palette lifted from the current selinmutlu.com */
     :root {
-      --bg: #fff5f8;
-      --text: #4a3239;
-      --muted: #9a7a82;
-      --rule: #f3d6e1;
-      --accent: #d64f80;
-      --duke: #00539B;
+      --bg: #fff6f4;
+      --text: #4a2c2b;
+      --muted: #9a7572;
+      --rule: #f3d3cf;
+      --accent: #c4232f;
     }
 
     * { box-sizing: border-box; }
@@ -61,8 +60,6 @@
       color: var(--accent);
       text-decoration: none;
     }
-    /* duke link in duke blue */
-    a.duke { color: var(--duke); }
 
     a:hover,
     a:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
@@ -105,7 +102,7 @@
     }
     .photo img { display: block; width: 100%; height: auto; }
 
-    /* photo shows as a pink dithered copy; hover reveals the real photo */
+    /* photo shows as a red dithered copy; hover reveals the real photo */
     .photo canvas {
       position: absolute;
       inset: 0;
@@ -223,7 +220,7 @@
         <img class="kitty" src="kitty.gif" alt="" aria-hidden="true">
         <div>
           <h1>hi! i'm selin.</h1>
-          <p>ece &amp; math <span style="white-space: nowrap">@ <a class="duke" href="https://www.duke.edu/" target="_blank" rel="noreferrer">duke</a></span></p>
+          <p>ece &amp; math <span style="white-space: nowrap">@ duke</span></p>
         </div>
       </div>
     </div>
@@ -279,17 +276,17 @@
       <a href="https://github.com/selinmutlu06" target="_blank" rel="noreferrer">github</a>
       <a href="/resume.pdf" target="_blank" rel="noreferrer">resume</a>
       <a href="https://desk.selinmutlu.com" target="_blank" rel="noreferrer">old site</a>
-      <img class="melody" src="art/melody.gif" alt="">
+      <img class="melody" src="art/hearts.gif" alt="">
     </footer>
 
   </main>
   <script>
-    // draw a pink dithered copy of the photo, one dot per css pixel so the pattern stays crisp
+    // draw a red dithered copy of the photo, one dot per css pixel so the pattern stays crisp
     const photo = document.getElementById("photo");
     const img = photo.querySelector("img");
     const canvas = photo.querySelector("canvas");
-    const INK = [0xd6, 0x4f, 0x80];   // site accent pink
-    const PAPER = [0xff, 0xf5, 0xf8]; // site background
+    const INK = [0xc4, 0x23, 0x2f];   // site accent red
+    const PAPER = [0xff, 0xf6, 0xf4]; // site background
     const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 
     function draw() {
