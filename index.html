@@ -6,14 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>selin mutlu</title>
   <meta name="description" content="selin mutlu. electrical/computer engineering &amp; math @ duke.">
-  <link rel="icon" type="image/png" sizes="32x32" href="/kitty-icon-32.png?v=2">
-  <link rel="icon" type="image/png" sizes="192x192" href="/kitty-icon-192.png?v=2">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/kitty-icon-32.png?v=3">
+  <link rel="icon" type="image/png" sizes="192x192" href="/kitty-icon-192.png?v=3">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
   <meta property="og:title" content="selin mutlu">
   <meta property="og:description" content="electrical/computer engineering &amp; math @ duke.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://selinmutlu.com">
-  <meta property="og:image" content="https://selinmutlu.com/art/kitty-og.png?v=2">
+  <meta property="og:image" content="https://selinmutlu.com/art/kitty-og.png?v=3">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -23,11 +23,11 @@
   <style>
     /* palette lifted from the current selinmutlu.com */
     :root {
-      --bg: #fff6f4;
-      --text: #4a2c2b;
-      --muted: #9a7572;
-      --rule: #f3d3cf;
-      --accent: #c4232f;
+      --bg: #eef2f3;
+      --text: #1f3a44;
+      --muted: #6b8590;
+      --rule: #cbd8dc;
+      --accent: #d9542b;
     }
 
     * { box-sizing: border-box; }
@@ -224,7 +224,7 @@
     .end::before {
       content: "";
       position: absolute; inset: 0;
-      background: linear-gradient(to bottom, var(--bg) 0%, rgba(255,246,244,0) 45%, rgba(40,30,45,0) 65%, rgba(40,30,45,.45) 100%);
+      background: linear-gradient(to bottom, var(--bg) 0%, rgba(238,242,243,0) 45%, rgba(25,56,65,0) 65%, rgba(25,56,65,.5) 100%);
     }
     .end-links {
       position: relative;
@@ -244,7 +244,7 @@
         <canvas aria-hidden="true"></canvas>
       </div>
       <div class="greeting">
-        <img class="kitty" src="kitty.gif" alt="" aria-hidden="true">
+        <img class="kitty" src="kitty-blue.gif" alt="" aria-hidden="true">
         <div>
           <h1>hi! i'm selin <span class="say">(suh-LEEN)</span>.</h1>
           <p><span class="majors">electrical/computer engineering &amp; math</span><br>@ duke</p>
@@ -315,8 +315,8 @@
     const photo = document.getElementById("photo");
     const img = photo.querySelector("img");
     const canvas = photo.querySelector("canvas");
-    const INK = [0xc4, 0x23, 0x2f];   // site accent red
-    const PAPER = [0xff, 0xf6, 0xf4]; // site background
+    const INK = [0xd9, 0x54, 0x2b];   // site accent red
+    const PAPER = [0xee, 0xf2, 0xf3]; // site background
     const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 
     function draw() {
