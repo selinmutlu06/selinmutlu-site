@@ -208,6 +208,30 @@
     footer a:last-child { margin-right: 0; }
     footer { display: flex; align-items: center; flex-wrap: wrap; }
     h1 .say { color: var(--muted); font-weight: 400; font-size: 0.8em; white-space: nowrap; }
+
+    /* painting ends the page, full bleed, melts in from the page color */
+    main { padding-bottom: 0; }
+    .end {
+      position: relative;
+      height: min(50vh, 420px);
+      min-height: 280px;
+      margin-top: 40px;
+      background: url("/monet.jpg") center 55% / cover no-repeat;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .end::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, var(--bg) 0%, rgba(255,246,244,0) 45%, rgba(40,30,45,0) 65%, rgba(40,30,45,.45) 100%);
+    }
+    .end-links {
+      position: relative;
+      display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: center;
+      padding: 0 20px 36px;
+    }
+    .end-links a { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
   </style>
 </head>
 <body>
@@ -273,15 +297,20 @@
       <li><a href="/photos">photos i like</a></li>
     </ul>
 
-    <footer>
+
+
+  </main>
+
+  <section class="end">
+    <div class="end-links">
+
       <a href="mailto:selinmutlu2006@gmail.com">email</a>
       <a href="https://www.linkedin.com/in/selin-s-mutlu/" target="_blank" rel="noreferrer">linkedin</a>
       <a href="https://github.com/selinmutlu06" target="_blank" rel="noreferrer">github</a>
       <a href="/resume.pdf" target="_blank" rel="noreferrer">resume</a>
       <a href="https://desk.selinmutlu.com" target="_blank" rel="noreferrer">old site</a>
-    </footer>
-
-  </main>
+        </div>
+  </section>
   <script>
     // draw a red dithered copy of the photo, one dot per css pixel so the pattern stays crisp
     const photo = document.getElementById("photo");
