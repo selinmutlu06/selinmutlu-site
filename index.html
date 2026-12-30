@@ -214,21 +214,23 @@
     main { padding-bottom: 0; }
     .end {
       position: relative;
-      height: min(62.6vw, 92vh);
-      min-height: 320px;
-      margin-top: 40px;
-      background: url("/wanderer.jpg") center 30% / cover no-repeat;
+      height: min(80.6vw, 118vh);
+      min-height: 400px;
+      margin-top: 0;
       display: flex;
       align-items: flex-end;
       justify-content: center;
     }
+    .end::before, .end::after { content: ""; position: absolute; inset: 0; }
     .end::before {
-      content: "";
-      position: absolute; inset: 0;
-      background: linear-gradient(to bottom, var(--bg) 0%, rgba(238,237,241,0) 16%, rgba(20,28,22,0) 72%, rgba(20,28,22,.6) 100%);
+      background: url("/wanderer.jpg?v=3") center bottom / cover no-repeat;
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.000) 0.0%, rgba(0,0,0,0.002) 2.5%, rgba(0,0,0,0.016) 5.0%, rgba(0,0,0,0.049) 7.5%, rgba(0,0,0,0.104) 10.0%, rgba(0,0,0,0.180) 12.5%, rgba(0,0,0,0.275) 15.0%, rgba(0,0,0,0.384) 17.5%, rgba(0,0,0,0.500) 20.0%, rgba(0,0,0,0.616) 22.5%, rgba(0,0,0,0.725) 25.0%, rgba(0,0,0,0.820) 27.5%, rgba(0,0,0,0.896) 30.0%, rgba(0,0,0,0.951) 32.5%, rgba(0,0,0,0.984) 35.0%, rgba(0,0,0,0.998) 37.5%, rgba(0,0,0,1.000) 40.0%);
+              mask-image: linear-gradient(to bottom, rgba(0,0,0,0.000) 0.0%, rgba(0,0,0,0.002) 2.5%, rgba(0,0,0,0.016) 5.0%, rgba(0,0,0,0.049) 7.5%, rgba(0,0,0,0.104) 10.0%, rgba(0,0,0,0.180) 12.5%, rgba(0,0,0,0.275) 15.0%, rgba(0,0,0,0.384) 17.5%, rgba(0,0,0,0.500) 20.0%, rgba(0,0,0,0.616) 22.5%, rgba(0,0,0,0.725) 25.0%, rgba(0,0,0,0.820) 27.5%, rgba(0,0,0,0.896) 30.0%, rgba(0,0,0,0.951) 32.5%, rgba(0,0,0,0.984) 35.0%, rgba(0,0,0,0.998) 37.5%, rgba(0,0,0,1.000) 40.0%);
     }
+    .end::after { background: linear-gradient(to bottom, rgba(20,28,22,0) 72%, rgba(20,28,22,.6) 100%); }
     .end-links {
       position: relative;
+      z-index: 1;
       display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: center;
       padding: 0 20px 36px;
     }
@@ -261,7 +263,8 @@
 
     <h2>currently</h2>
     <ul>
-      <li>joining the cogan lab @ duke this spring</li>
+      <li>cognitive neuroscience research intern @ <a href="https://sites.duke.edu/culturelab/" target="_blank" rel="noreferrer">culture lab</a>, doing eeg work on how social norms &amp; identity shape the brain</li>
+      <li>joining the <a href="https://www.coganlab.org/" target="_blank" rel="noreferrer">cogan lab</a> @ duke this spring</li>
     </ul>
 
     <h2>@ duke</h2>
@@ -283,7 +286,6 @@
 
     <h2>previously</h2>
     <ul>
-      <li>cognitive neuroscience research intern @ <a href="https://sites.duke.edu/culturelab/" target="_blank" rel="noreferrer">culture lab</a>, where i did eeg work on how social norms &amp; identity shape the brain</li>
       <li>software engineering intern @ <a href="https://www.magicedtech.com/" target="_blank" rel="noreferrer">magic edtech</a></li>
       <li>financial analyst @ <a href="https://drinkteathos.com/" target="_blank" rel="noreferrer">teathos</a>, an early-stage rtd beverage startup building toward launch</li>
       <li><a href="https://zenodo.org/records/14549436" target="_blank" rel="noreferrer">research</a> on how covid hit algebra ii readiness for the nys class of 2025, advised by experts at stanford &amp; purdue</li>
